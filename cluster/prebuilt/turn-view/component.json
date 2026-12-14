@@ -1,0 +1,238 @@
+{
+  "id": "turn-view",
+  "kind": "tool",
+  "version": "0.8.8",
+  "title": "Turn View",
+  "description": "By IterioDev, in Cluster functions: the front camera in the instrument cluster's central map area with navigation arrows on the road and a turn card (BMW navigation, CarPlay or Android Auto), the camera alone without a route. Switched on in Cluster functions (Turn View tab), off at every start of the car; set Instrument cluster > Central display area to Map view. With the IterioDev cluster design, it can instead show in the design's centre widget slot (pick Turn View there). While it is on, the Waze map leaves the cluster (to the HUD, or off without one). Drawn by Cluster renderer.",
+  "files": [
+    {
+      "path": "turnview.js",
+      "mode": "0644",
+      "sha256": "6fc43876f28182bf6e36f7f4e3155b4ba2c827efd3a03b45d4208545e91ea7f4",
+      "from": "files/turnview.js"
+    },
+    {
+      "path": "wire.js",
+      "mode": "0644",
+      "sha256": "c6c47a015893c61ffc1ec5bc36f0e1f3f9f2cac09eea2a5624634d5a87bedaa2",
+      "from": "files/wire.js"
+    },
+    {
+      "path": "nav.js",
+      "mode": "0644",
+      "sha256": "f592fd967a2a826cbc010b4c1a8ca220b74d57720574b51155e2a43636137bd9",
+      "from": "files/nav.js"
+    },
+    {
+      "path": "track.js",
+      "mode": "0644",
+      "sha256": "421517f17f8fd597d2d95d0dda387a3b8419913cc136436fa97f8e19a2f7ef3d",
+      "from": "files/track.js"
+    },
+    {
+      "path": "scene.js",
+      "mode": "0644",
+      "sha256": "10a0a4f7328c7805f48992b47588b3df03e9ff8c46debde3704afa7731f22661",
+      "from": "files/scene.js"
+    },
+    {
+      "path": "shaders.js",
+      "mode": "0644",
+      "sha256": "83905dd56befc7ec2557a695381964093532e4e000ef7d5f3065fba3b1418759",
+      "from": "files/shaders.js"
+    },
+    {
+      "path": "card.js",
+      "mode": "0644",
+      "sha256": "df484f73de05cf41336511e6fdb8ba725a022a0ce4a7c93fd44e5ccfe2c60323",
+      "from": "files/card.js"
+    },
+    {
+      "path": "cluster_render_client.js",
+      "mode": "0644",
+      "sha256": "25c2c58b5e2ee975789ad97f2da041b8862355060f39d93b9db91004f3f7ed23",
+      "from": "files/cluster_render_client.js"
+    },
+    {
+      "path": "kit/canvas.js",
+      "mode": "0644",
+      "sha256": "bfd4399ce27f3ad6961647134173eb0e72c5b9ded69959ab0564722a1280aa5f",
+      "from": "files/kit/canvas.js"
+    },
+    {
+      "path": "kit/fonts.js",
+      "mode": "0644",
+      "sha256": "13b54b84dbf05730d1db064025418f10572c2689e48be7c497ef96d2403e4ffb",
+      "from": "files/kit/fonts.js"
+    },
+    {
+      "path": "kit/LICENSE",
+      "mode": "0644",
+      "sha256": "481b839c45d8426a0b561b5a4f8d7437dd22dc61e08c8a2817b16831fab1e86a",
+      "from": "files/kit/LICENSE"
+    },
+    {
+      "path": "kit/SOURCE",
+      "mode": "0644",
+      "sha256": "bd1915474f1c429f5bdd1854c679c0ab492888661d64640ffac4e51e0facff81",
+      "from": "files/kit/SOURCE"
+    },
+    {
+      "path": "kit/fonts/num.json",
+      "mode": "0644",
+      "sha256": "d41aa9cf31753b96febbc43fe76f2da52e938a72d5fbdaa2cc67ec271ae6922e",
+      "from": "files/kit/fonts/num.json"
+    },
+    {
+      "path": "kit/fonts/bold.json",
+      "mode": "0644",
+      "sha256": "cc0e2e222f46fefacc3e022412292e762ce8b4d0a039c48363f6b30a643dc3a2",
+      "from": "files/kit/fonts/bold.json"
+    },
+    {
+      "path": "kit/fonts/label.json",
+      "mode": "0644",
+      "sha256": "cfed60951c194549377c63c1a2b0ce26afab693b3b22d1871a50e4b8aba1006e",
+      "from": "files/kit/fonts/label.json"
+    },
+    {
+      "path": "schemas/guidance-conclusiveDart.json",
+      "mode": "0644",
+      "sha256": "51eacc072255bcc9755fcca036e2ee6375cd55bd247eba7c98ec6a5e5049dd69",
+      "from": "files/schemas/guidance-conclusiveDart.json"
+    },
+    {
+      "path": "schemas/guidance-state.json",
+      "mode": "0644",
+      "sha256": "3ce555be6bc1123ce1c2a699bc26be2f8568c5b78e0461cd0a11e57e21e45009",
+      "from": "files/schemas/guidance-state.json"
+    },
+    {
+      "path": "schemas/guidance-provider.json",
+      "mode": "0644",
+      "sha256": "3fce3c0b61712d6a87a08181a6f540a5f052d954793e169f0379f8a95d43d69a",
+      "from": "files/schemas/guidance-provider.json"
+    },
+    {
+      "path": "schemas/vehicle2-speed.json",
+      "mode": "0644",
+      "sha256": "8d794453d45554c9bcdd13fc81276b32d8cf2252cb0b3e9aff3a4e6466c95c63",
+      "from": "files/schemas/vehicle2-speed.json"
+    },
+    {
+      "path": "schemas/eventlist-query-in.json",
+      "mode": "0644",
+      "sha256": "8082980286d2771654ec8c035c5fd61946dfdddc0df0e71cd75fdc619ea5dbee",
+      "from": "files/schemas/eventlist-query-in.json"
+    },
+    {
+      "path": "schemas/eventlist-query-out.json",
+      "mode": "0644",
+      "sha256": "fead1be3450da8add41ec3bc93265c49e70f53b2aab6d85e3e1537a1a961824f",
+      "from": "files/schemas/eventlist-query-out.json"
+    },
+    {
+      "path": "schemas/id7/guidance-conclusiveDart.json",
+      "mode": "0644",
+      "sha256": "537213af537ba161b6a0b5dc4e08ad547c6642c8e2bed7632c81173ab67195f8",
+      "from": "files/schemas/id7/guidance-conclusiveDart.json"
+    },
+    {
+      "path": "schemas/id7/guidance-state.json",
+      "mode": "0644",
+      "sha256": "100615781ab02df0449cfbda8fce4bd393def027465e0bb2c2a0ac36ac2e03e7",
+      "from": "files/schemas/id7/guidance-state.json"
+    },
+    {
+      "path": "schemas/id7/guidance-provider.json",
+      "mode": "0644",
+      "sha256": "3fce3c0b61712d6a87a08181a6f540a5f052d954793e169f0379f8a95d43d69a",
+      "from": "files/schemas/id7/guidance-provider.json"
+    },
+    {
+      "path": "schemas/id7/vehicle2-speed.json",
+      "mode": "0644",
+      "sha256": "4422fd19006f00b83b8dd2241df45567e39a75ba82c9beb9deff8f719e1aab55",
+      "from": "files/schemas/id7/vehicle2-speed.json"
+    },
+    {
+      "path": "schemas/id7/eventlist-query-in.json",
+      "mode": "0644",
+      "sha256": "991dcb262ed4c9b80b9a4d2dd5ed33600be726197cbddd14f65f791a9db90cd6",
+      "from": "files/schemas/id7/eventlist-query-in.json"
+    },
+    {
+      "path": "schemas/id7/eventlist-query-out.json",
+      "mode": "0644",
+      "sha256": "99c5fd6fe45c0c9441ac4ee8d32f56e0e8a531f4303149e3b13ae512e1004177",
+      "from": "files/schemas/id7/eventlist-query-out.json"
+    },
+    {
+      "path": "hmictl",
+      "mode": "0755",
+      "sha256": "908369103f3a1f1997686f0d8a1bbc0e4a81113f5e1965d1a34f1c6ad9d86ef5",
+      "from": "files/hmictl"
+    },
+    {
+      "path": "cluster-render.d/turnview.conf",
+      "mode": "0644",
+      "sha256": "4ef7919e521c8b051f738cd11e0cc69686026a908b1971be15a7b1c30c40d50c",
+      "from": "files/cluster-render.d/turnview.conf"
+    },
+    {
+      "path": "mgu-camcluster",
+      "mode": "0755",
+      "sha256": "0eef69a195c265ce8c99615c97bde0bd2b80ada75a22534c5b8cbbbe8e21e1d6",
+      "from": "files/mgu-camcluster"
+    },
+    {
+      "path": "LICENSE.camcluster",
+      "mode": "0644",
+      "sha256": "d0be343c4775eb475803f170b25832707092fc939ecd5dbdbbd9f2b1e489c799",
+      "from": "files/LICENSE.camcluster"
+    },
+    {
+      "path": "LICENSE.ffmpeg",
+      "mode": "0644",
+      "sha256": "85494124c95d905e8ba5d52671e6cacb34664122b960952a806d0b7703f0a7a4",
+      "from": "files/LICENSE.ffmpeg"
+    },
+    {
+      "path": "LICENSE.md",
+      "mode": "0644",
+      "sha256": "5b5282d3a7b163ac042a76603c3364528637d72898279d9c19a93bfbab455c80",
+      "from": "files/LICENSE.md"
+    },
+    {
+      "path": "PERMISSION.md",
+      "mode": "0644",
+      "sha256": "7f240b381e6053adb0d84ae0c2658d333df4f816b0a6d7582ff876d582dda34b",
+      "from": "files/PERMISSION.md"
+    }
+  ],
+  "units": [
+    {
+      "name": "turn-view.service",
+      "from": "units/turn-view.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "turn-view.service",
+      "target": "multi-user.target"
+    }
+  ],
+  "recmgr": [
+    "turn-view"
+  ],
+  "restart": [
+    "turn-view.service"
+  ],
+  "mguHmi": [
+    "ID7"
+  ],
+  "crashNames": [
+    "hmictl",
+    "mgu-camcluster"
+  ]
+}

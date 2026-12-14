@@ -8,6 +8,7 @@ Aplicații pentru head unit-ul BMW iDrive 7 (MGU), instalate din [MGU Store](htt
 - **Știri**: ultimele știri din presa românească și internațională (RSS).
 - **Coding**: ce versiuni și ce coding are fiecare modul al mașinii, ca backup cu dată. **Doar citire.**
 - **Confort**: scaunele din față din ecranul iDrive, cu butoane mari: reglaj, 3 memorii pe scaun, încălzire și încălzire automată când e frig.
+- **Cluster functions** (de la TheoneLT83, nemodificat): harta CarPlay / Android Auto pe tot bordul, cu viteza reală și pagini schimbate cu butonul BC. Vezi [`cluster/`](cluster).
 
 | | |
 |---|---|
@@ -117,6 +118,12 @@ Scaunele din față, comandate din ecranul iDrive prin head unit (diagnoza modul
 
 Cereri trimise: `22 F150`, `22 D700` (ce motoare și ce încălzire are scaunul), `22 D702` (pozițiile), `10 03`/`10 01` (sesiunea pentru motoare), `2E D708` (motor pornit/oprit), `22 D714` și `2E D714` (încălzirea). Comenzile sunt cele găsite de IterioDev (Seats) și NamelsMissing (Heating Comfort); codul e scris de la zero.
 
+## Cluster functions (harta pe bord)
+
+Aplicația lui [TheoneLT83](https://github.com/TheoneLT83/Cluster-apps), adusă aici nemodificată, împreună cu ce îi trebuie (`cluster-render`, `waze-on-cluster`, `turn-view`), ca toate să vină din aceeași sursă. Detalii în [`cluster/`](cluster).
+
+Nu merge împreună cu Cockpit+: amândouă folosesc `cluster-render` și `waze-on-cluster`, în alte versiuni. Înainte de instalare, șterge din MGU Store → Installed, în ordinea asta: **Cockpit+**, **Maps on cluster**, `cockpit-fullview`, `waze-on-cluster`, `cluster-render`. Nu șterge MGU Store, Deploy tool, Python, Renderer și Controller gate. Apoi instalează **Cluster functions** din această sursă și repornește iDrive o dată (activează patch-ul pentru CarPlay).
+
 ## Cerințe
 
 - BMW cu iDrive 7 (MGU, `ID7`) și MGU Store instalat.
@@ -173,6 +180,7 @@ Pe PC aplicațiile afișează date demo. Cu `WEATHER_LIVE=1` / `NEWS_LIVE=1` în
 - Codul aplicației: GPL-3.0-or-later (`LICENSE`).
 - `kit/`: MIT, © cauliflowermossgrape și contribuitorii ([idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps)), cu `uplink.js`, `tls_dates.js`, `certs.js` din [idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) (`LICENSE.MIT`).
 - Confort: comenzile pentru scaune după [Seats](https://github.com/IterioDev/car-apps) de IterioDev (doar ca sursă de informații, fără cod preluat) și pentru încălzire după [Heating Comfort](https://github.com/NamelsMissing/mgu-apps) de NamelsMissing (GPL-3.0, `docs/sgbd-seat-heating.md`).
+- Cluster functions, `cluster-render`, `waze-on-cluster` și `turn-view`: [TheoneLT83/Cluster-apps](https://github.com/TheoneLT83/Cluster-apps) și [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps), GPL-3.0.
 - `kit/runtime/hmi_widgets.js` (citește layout-urile de widget ale HMI-ului) e de la [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps), licență MIT.
 - Decodarea GPS urmează `car_gps_stub.js` din [bmw-hud-nav](https://github.com/bigfu-99/bmw-hud-nav) (MIT).
 - Fonturile Ubuntu: Ubuntu Font Licence (`kit/runtime/fonts/UFL-Ubuntu.txt`).
@@ -191,6 +199,7 @@ Apps for the BMW iDrive 7 head unit (MGU), installed from the [MGU Store](https:
 - **Știri** (News): the latest headlines from the Romanian and international press (RSS).
 - **Coding**: what software and coding every control unit of the car has, as dated backups. **Read only.**
 - **Confort** (Comfort): the front seats from the iDrive screen with large buttons: adjustment, 3 memories per seat, seat heating, and automatic heating when it is cold.
+- **Cluster functions** (TheoneLT83's, unchanged): the CarPlay / Android Auto map fullscreen on the cluster, with the real speed and pages switched with the BC button. See [`cluster/`](cluster).
 
 The screenshots above were taken on a PC, with demo data.
 
@@ -290,6 +299,12 @@ The front seats, controlled from the iDrive screen through the head unit (diagno
 
 Requests sent: `22 F150`, `22 D700` (which motors and heating the seat has), `22 D702` (positions), `10 03`/`10 01` (the session for the motors), `2E D708` (motor on/off), `22 D714` and `2E D714` (heating). The commands are the ones found by IterioDev (Seats) and NamelsMissing (Heating Comfort); the code is written from scratch.
 
+### Cluster functions (the map on the cluster)
+
+[TheoneLT83](https://github.com/TheoneLT83/Cluster-apps)'s app, carried here unchanged with what it needs (`cluster-render`, `waze-on-cluster`, `turn-view`), so everything comes from one source. Details in [`cluster/`](cluster).
+
+It does not go with Cockpit+: both use `cluster-render` and `waze-on-cluster`, in other versions. Before installing, remove in MGU Store → Installed, in this order: **Cockpit+**, **Maps on cluster**, `cockpit-fullview`, `waze-on-cluster`, `cluster-render`. Keep MGU Store, Deploy tool, Python, Renderer and Controller gate. Then install **Cluster functions** from this source and restart iDrive once (it activates the CarPlay patch).
+
 ### Requirements
 
 - A BMW with iDrive 7 (MGU, `ID7`) and the MGU Store installed.
@@ -346,6 +361,7 @@ On a PC the apps show demo data. With `WEATHER_LIVE=1` / `NEWS_LIVE=1` they try 
 - The app's code: GPL-3.0-or-later (`LICENSE`).
 - `kit/`: MIT, © cauliflowermossgrape and contributors ([idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps)), with `uplink.js`, `tls_dates.js`, `certs.js` from [idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) (`LICENSE.MIT`).
 - Confort: the seat commands after IterioDev's [Seats](https://github.com/IterioDev/car-apps) (as a source of information only, no code taken) and the heating after NamelsMissing's [Heating Comfort](https://github.com/NamelsMissing/mgu-apps) (GPL-3.0, `docs/sgbd-seat-heating.md`).
+- Cluster functions, `cluster-render`, `waze-on-cluster` and `turn-view`: [TheoneLT83/Cluster-apps](https://github.com/TheoneLT83/Cluster-apps) and [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps), GPL-3.0.
 - `kit/runtime/hmi_widgets.js` (reads the HMI's widget layouts) is from [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps), MIT License.
 - The GPS decoding follows `car_gps_stub.js` from [bmw-hud-nav](https://github.com/bigfu-99/bmw-hud-nav) (MIT).
 - The Ubuntu fonts: Ubuntu Font Licence (`kit/runtime/fonts/UFL-Ubuntu.txt`).
