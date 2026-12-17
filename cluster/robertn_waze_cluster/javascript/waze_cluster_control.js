@@ -22,6 +22,8 @@
  *                   (idle's reason: why a live stream shows no map; hide_bmw_guidance 0|1,
  *                    absent from a tool before the switch; guide_disabled 1: the cluster
  *                    renderer keeps BMW's turn box shown whatever the switch)
+ *                   (bmw_route 1: only while BMW's own route guides and the map is off
+ *                    on the cluster and the HUD for it)
  *                   (turn_card_blocked "off"|"assisted_driving_view": only while the
  *                    turn card is on, its map shows on the cluster, the navigation guides and the cluster's
  *                    Central display area setting keeps its manoeuvres away)
@@ -649,6 +651,9 @@ class WazeClusterControl extends EventEmitter {
         if (!on) {
             return t('Off');
         }
+        if (this.renderStatus && this.renderStatus.bmw_route) {
+            return t('Hidden while BMW navigation guides');
+        }
         if (this.hudDisabled()) {
             return t('Disabled after errors');
         }
@@ -856,17 +861,30 @@ class WazeClusterControl extends EventEmitter {
             ? t('Instrument cluster > Central display area: Map view or Route preview') : '';
     }
 
+    /* The turn cards during a route, as the render last said: 'none' (neither), 'off' (BMW's turn box alone), 'bottom'
+     * (ours under the phone's arrow) or 'top' (ours), BMW's hidden with ours; null while it has not. */
+    turnCard() {
+        const v = this.renderStatus && this.renderStatus.turn_card;
+        return v === 'none' || v === 'off' || v === 'bottom' || v === 'top' ? v : null;
+    }
+    /* Puts it there: the render at once and saved there; its next status shows it. */
+    setTurnCard(mode) {
+        if (this.turnCard() !== null && ['none', 'off', 'bottom', 'top'].indexOf(mode) >= 0 && mode !== this.turnCard()) {
+            this.render.send({ cmd: 'turn_card', mode });
+        }
+    }
+
     canHostCard() {
         return !!this.renderStatus && this.renderStatus.turn_card_hosted !== undefined;
     }
-    /* The turn card over the fullscreen map on or off: asked while the render's status says otherwise (off at each of
-     * its starts), at most once in 2 s. */
-    hostCard(on) {
+    /* The turn card over the fullscreen map on or off, the Bottom card's top at belowY on the panel (under the map; none:
+     * inside the map): asked while the render's status says otherwise (off at each of its starts), at most once in 2 s. */
+    hostCard(on, belowY) {
         if (!this.canHostCard() || !!this.renderStatus.turn_card_hosted === !!on) return;
         if (this._askedCard === !!on && Date.now() - (this._askedCardAt || 0) < 2000) return;
         this._askedCard = !!on;
         this._askedCardAt = Date.now();
-        this.render.send({ cmd: 'turn_card_hosted', on: on ? '1' : '0' });
+        this.render.send(Object.assign({ cmd: 'turn_card_hosted', on: on ? '1' : '0' }, belowY > 0 ? { below_y: String(belowY) } : {}));
     }
     /* waze-on-cluster's opt-in settings (its features.conf: hosted_vpp_scale, always_packed), each 0 or 1: patchd adds
      * those the owner has no line for, read at the render's next start; asked again on each connection to patchd. */
@@ -875,6 +893,16 @@ class WazeClusterControl extends EventEmitter {
         this.patch.send({ cmd: 'features', set });
     }
     /* Flips it: the render at once, patchd saves it; the render's next status shows it. */
+    /* The audio trace (patchd's DLT follow while CarPlay or Android Auto runs), as patchd's status last said; null while it
+     * has not (waze-on-cluster before 0.16.12). */
+    audioTrace() {
+        const v = this.patchStatus && this.patchStatus.audio_trace;
+        return v === 0 || v === 1 ? v === 1 : null;
+    }
+    toggleAudioTrace() {
+        if (this.audioTrace() !== null) this.patch.send({ cmd: 'audio-trace', on: this.audioTrace() ? 0 : 1 });
+    }
+
     toggleHudKeep() {
         if (this.canKeepHud()) {
             const keep = !this.hudKeepShown();
@@ -996,6 +1024,9 @@ class WazeClusterControl extends EventEmitter {
             return t('Unavailable');
         }
         const rs = this.renderStatus;
+        if (rs && rs.bmw_route) {
+            return t('Hidden while BMW navigation guides');
+        }
         switch (rs && rs.state) {
         case 'starting':
             return t('Starting…');

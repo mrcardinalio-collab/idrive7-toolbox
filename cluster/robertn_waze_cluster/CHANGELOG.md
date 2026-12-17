@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.9.167
+
+- Log page: **Audio trace** switch, off by default. On, waze-on-cluster keeps the car's audio-glitch lines for Save
+  logs during wireless CarPlay and Android Auto; off, that tracing takes no CPU. Shown with waze-on-cluster 0.16.12.
+- Log page: its log lines refresh every 5 s, so the open page takes far less CPU.
+
+## 0.9.166
+
+- Maps: **Turn card** has four choices for a route, for the cluster map and the fullscreen map alike: **Off** (no turn
+  card), **OEM** (BMW's own turn box), **Top** or **Bottom** (ours, with BMW's hidden). The fullscreen map's own Turn
+  card switch is gone. Needs waze-on-cluster 0.16.10.
+- **Hide logo on the cluster** hides BMW's logo alone; BMW's turn box follows Turn card.
+- Fullscreen map: the Turn card at the Bottom sits under the info bar instead of behind it.
+
+## 0.9.165
+
+- Maps, the cluster's switches: **Turn card** puts our turn card at the top of the cluster map, at its bottom (under
+  the phone's arrow) or turns it off, for BMW's own turn box alone.
+
+## 0.9.164
+
+- Fullscreen map: on the speed's line, while a route guides (CarPlay's, Android Auto's or BMW's), the arrival time,
+  the time and the distance left ("14:32  23 min · 12 km", in miles with the speed in mph); the cruise control and
+  limiter move up over it. The arrival time shows only where it agrees with the head unit's clock.
+
+## 0.9.163
+
+robertnisipeanu/idrive-apps' Maps on cluster 0.7.2 (their numbering):
+- While BMW's navigation guides a route of its own, the cluster and HUD maps are hidden and Maps says **Hidden while
+  BMW navigation guides**; they come back once the route ends. Needs waze-on-cluster 0.16.8.
+
 ## 0.9.162
 
 - Hide logo on the cluster: the black over BMW's badge narrows towards its bottom, as the badge does, so it no longer

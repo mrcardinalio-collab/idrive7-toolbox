@@ -186,7 +186,7 @@
       "path": "cluster/prebuilt/waze-on-cluster",
       "title": "Waze on cluster",
       "description": "Shows the CarPlay or Android Auto map on the instrument cluster: a root helper applies the reversible carplay and aapd patches where each is supported, and the capture, running from boot, decodes the map's H.264 and draws it through the cluster renderer whenever the stream flows",
-      "version": "0.16.7",
+      "version": "0.16.13",
       "requires": {
         "mgu-deploy": "0.8.39",
         "cluster-render": "0.9.15"
@@ -480,7 +480,7 @@
       "description": "The phone's map on the instrument cluster and the HUD (CarPlay and Android Auto), with the HUD map's size, place and brightness; turn signals, the gear, the real speed and readings on the HUD and the cluster: electric range, oil and coolant, boost, power and torque, engine speed, tyre pressures, gearbox oil, fuel range, the clock and the drive time",
       "requires": {
         "cluster-render": "0.9.14",
-        "waze-on-cluster": "0.16.2",
+        "waze-on-cluster": "0.16.10",
         "mgu-render": "0.6.17",
         "mgu-inputgate": "1.0.0",
         "turn-view": "0.8.6"

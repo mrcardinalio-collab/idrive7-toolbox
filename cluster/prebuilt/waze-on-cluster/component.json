@@ -1,14 +1,14 @@
 {
   "id": "waze-on-cluster",
   "kind": "tool",
-  "version": "0.16.7",
+  "version": "0.16.13",
   "title": "Waze on cluster",
   "description": "Shows the CarPlay or Android Auto map on the instrument cluster: a root helper applies the reversible carplay and aapd patches where each is supported, and the capture, running from boot, decodes the map's H.264 and draws it through the cluster renderer whenever the stream flows",
   "files": [
     {
       "path": "waze-on-cluster",
       "mode": "0755",
-      "sha256": "d0417497d24970deb7c036933dbd068c7f33a55cae21c5f515e6ee58775989e4",
+      "sha256": "3fc0a520a2ef8f1d2f28b688a2b411ceb0aa97b0447fa2dcdd373c86502f5837",
       "from": "files/waze-on-cluster"
     },
     {
@@ -26,7 +26,7 @@
     {
       "path": "woc-journal",
       "mode": "0755",
-      "sha256": "6e9a96733bae610ace34d71130f187e5feabac2c6801876ea53048179365cec2",
+      "sha256": "5fcf61e4b89214a8547917c25fd24fc2b9bdc41de5c8ca8924416d209f566e1e",
       "from": "files/woc-journal"
     },
     {
@@ -38,7 +38,7 @@
     {
       "path": "waze-on-cluster.conf",
       "mode": "0644",
-      "sha256": "44574f7176f14d7d3beb549814c96280d04105fc896c548f69a4c2c7882abc93",
+      "sha256": "84ba4100528ac46e02fab174eee8d65821750916424a63d60abe4bbc415d331b",
       "from": "files/waze-on-cluster.conf"
     },
     {
@@ -98,7 +98,7 @@
     {
       "path": "patchd.js",
       "mode": "0644",
-      "sha256": "392aebf9f6a1ceb645605d51f250ff82850a53d5ee4098fd632ba6a1fed53c47",
+      "sha256": "6d49c83787d388833d0ba21474c0f69663a736537d34941a3d24a722a4943be0",
       "from": "files/patchd.js"
     },
     {
@@ -230,7 +230,7 @@
     {
       "path": "collect-logs.sh",
       "mode": "0755",
-      "sha256": "10f7e9cd6437b8acdea1ba9dd564291bd78a566b4c952c8a2d43c3d7bee74969",
+      "sha256": "21f5425017c9a1ab008988754ed83f3de2b2e803abac5ef11f7af09ff499b554",
       "from": "files/collect-logs.sh"
     },
     {
