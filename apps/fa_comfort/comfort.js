@@ -50,7 +50,7 @@ class Comfort extends EventEmitter {
         SIDES.forEach((s) => { this.seats[s] = new Seat(o.diag, s, this.log, opts); });
         if (!o.demo && o.signals && o.signals.watch) this._watch();
         if (o.demo) { this.speed = 0; this.outside = 3; this.vc = 10; this._ready(true); }
-        this._probe().catch((e) => this.log.error('probe', e));
+        if (this.awake()) this._probe().catch((e) => this.log.error('probe', e));
         this.timers.push(setInterval(() => this._heatTick().catch((e) => this.log.error('heat', e)), HEAT_POLL_MS));
         return this;
     }
@@ -75,7 +75,9 @@ class Comfort extends EventEmitter {
                 const raw = v && v.statusConditionVehicle;
                 const named = { WOHNEN: 5, PRUEFEN_ANALYSE_DIAGNOSE: 7, FAHRBEREITSCHAFT_HERSTELLEN: 8, FAHREN: 10, FAHRBEREITSCHAFT_BEENDEN: 12 };
                 const n = typeof raw === 'string' && named[raw.toUpperCase()] !== undefined ? named[raw.toUpperCase()] : Number(raw);
+                const was = this.awake();
                 this.vc = Number.isInteger(n) ? n : null; this.vcAt = this.now();
+                if (!was && this.awake()) this._probe().catch((e) => this.log.error('probe', e));
                 this._ready(n === 8 || n === 10, n >= 1 && n <= 5);
             },
         }, log).catch(() => {});
@@ -87,17 +89,36 @@ class Comfort extends EventEmitter {
         this._changed();
     }
 
-    /** The seat modules sleep for a moment after the car wakes: ask again a few times. */
+    /**
+     * Someone is in the car: the seat modules may be asked. Never while the car is parked, locked and left
+     * (VehicleCondition 1-3) or its state is not known yet: no diagnostic traffic through the BDC while the car
+     * sleeps or is woken for a remote command (the phone app's unlock). The screen open counts as someone in it.
+     */
+    awake() {
+        if (this.o.demo || this.uiOpen) return true;
+        return this.vc !== null && this.vc >= 4;
+    }
+    /** The seat modules sleep for a moment after the car wakes: ask again a few times (only while awake()). */
     async _probe() {
-        for (let i = 0; i < 8; i++) {
-            const left = SIDES.filter((s) => this.seats[s].found !== true);
-            if (!left.length) break;
-            for (const s of left) await this.seats[s].probe();
-            if (SIDES.every((s) => this.seats[s].found === true)) break;
-            await new Promise((r) => setTimeout(r, 4000));
-        }
+        if (this._probing) return;
+        this._probing = true;
+        try {
+            for (let i = 0; i < 8; i++) {
+                const left = SIDES.filter((s) => this.seats[s].found !== true);
+                if (!left.length) break;
+                if (!this.awake()) return;
+                for (const s of left) if (this.awake()) await this.seats[s].probe();
+                if (SIDES.every((s) => this.seats[s].found === true)) break;
+                await new Promise((r) => setTimeout(r, 4000));
+            }
+        } finally { this._probing = false; }
         this._auto();
         this._changed();
+    }
+    /** The screen opened or closed (main.js). */
+    setUiOpen(v) {
+        this.uiOpen = !!v;
+        if (v && SIDES.some((s) => this.seats[s] && this.seats[s].found !== true)) this._probe().catch((e) => this.log.error('probe', e));
     }
 
     /* ---------- moving ---------- */
@@ -196,6 +217,7 @@ class Comfort extends EventEmitter {
         return true;
     }
     async _heatTick() {
+        if (!this.awake()) return;
         for (const side of SIDES) {
             const seat = this.seats[side];
             if (!seat || seat.found !== true || seat.moving) continue;

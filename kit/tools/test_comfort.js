@@ -180,6 +180,23 @@ async function make(o) {
     c.ready = false; c.autoDone = {}; c.outside = 12; c._ready(true); await sleep(400);
     ok(diag.seats[0x6D].heat === 0, 'warm outside: not heated');
 
+    console.log('quiet while parked');
+    {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'comfort-'));
+        const fd = new FakeDiag({ delay: 1 });
+        const q = new Comfort({ log: quiet, settings: settings(), dataDir: dir, demo: false, diag: fd });
+        q.vc = 2;                                    // parked, nobody in the car
+        await q.init(); await sleep(50); await q._heatTick();
+        ok(fd.seats[0x6D].log.length === 0 && fd.seats[0x6E].log.length === 0, 'parked: no request to the seat modules');
+        q.vc = null; await q._probe(); await q._heatTick();
+        ok(fd.seats[0x6D].log.length === 0, 'state unknown: none either');
+        q.setUiOpen(true); for (let i = 0; i < 100 && !q.seats.driver.found; i++) await sleep(10);
+        ok(q.seats.driver.found === true, 'the screen opened: the seats are asked');
+        q.setUiOpen(false); q.vc = 3; const n0 = fd.seats[0x6D].log.length; await q._heatTick();
+        ok(fd.seats[0x6D].log.length === n0, 'closed and parked again: quiet');
+        q.stop();
+    }
+
     console.log('never a workshop output test');
     const all = [].concat(diag.seats[0x6D].log, diag.seats[0x6E].log);
     ok(!all.some((r) => r[0] === 0x2E && r[1] === 0xD7 && r[2] === 0x14 && r[3] > 3), 'no D714 level above 3 (254 = AUSGANG_DIREKT)');

@@ -189,9 +189,10 @@ mgu.run({
         ctx.onTab((i) => { c.release(); st.page = i; st.arm = 0; return render(); });
         if (ctx.onLayout) ctx.onLayout(redraw);
         // the screen goes away: nothing keeps moving
-        if (ui.onVisible) ui.onVisible((name, v) => { if (!v) c.release(); });
+        if (ui.onVisible) ui.onVisible((name, v) => { c.setUiOpen(v); if (!v) c.release(); });
         settings.onChange((key) => { if (key === 'language') labels(); redraw(); });
         labels();
+        c.setUiOpen(true);
         await render();
         log.info('Comfort ready' + (demo ? ' (demo)' : ''));
     },
