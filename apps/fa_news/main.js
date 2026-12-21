@@ -9,7 +9,7 @@
  *   Widget        (home screen) the newest headlines, three at a time, turning every few seconds
  *   + RSS         (the last tab) every feed: those added in the car (type a site, digi24.ro, or a feed's address on
  *                 the screen's keyboard; the app finds the feed; their stories on the "Mine" tab) and the built-in
- *                 ones; each on or off, or removed (the built-in ones can be restored). Keyboard only standing.
+ *                 ones; each on or off, or removed (a built-in one removed stays out). Keyboard only standing.
  *
  * Sources: RSS / Atom feeds (sources.js), each on or off in Settings. Over the internet the MGU Store's
  * mgu-uplink gives the app; without it the saved headlines stay, with their age. Romanian or English.
@@ -237,11 +237,9 @@ mgu.run({
             return own.concat(built);
         }
         function drawFeeds(cv, t) {
-            G.panel(cv, t, 24, TOP, 1552, 468, tr('Feeds') + '  ·  ' + tr('mine') + ' ' + mine.list().length + '/' + MAX_FEEDS, true);
+            G.panel(cv, t, 24, TOP, 1552, 468, tr('Feeds'), true);
             kbutton(cv, t, 1236, 54, 320, 54, tr('+ ADD FEED'), () => { if (moving()) return render(); kb = { text: '', busy: false, msg: null, err: false }; return render(); },
                 { primary: !moving(), dim: moving(), size: 24, key: 'addfeed' });
-            const gone = mine.hidden().length;
-            if (gone) kbutton(cv, t, 900, 54, 320, 54, tr('RESTORE') + ' (' + gone + ')', () => { mine.restore(); return onMineChange(); }, { size: 22, key: 'restore' });
             const fl = feedRows();
             if (!fl.length) {
                 wrap(cv, tr('No feed added yet. Press + ADD FEED and type the site (for example digi24.ro) or the feed\'s address.'), 1300, 28, L, 3)
@@ -252,9 +250,7 @@ mgu.run({
             feedTop = Math.max(0, Math.min(feedTop, Math.max(0, fl.length - rows)));
             fl.slice(feedTop, feedTop + rows).forEach((f, k) => {
                 const y = Y0 + k * ROW, stt = store.status[f.id] || {}, n = (store.bySource[f.id] || []).length;
-                const tag = f.own ? tr('mine') : tr('built in') + ' · ' + tr(T.GROUP_NAMES[f.group] || '');
                 cv.text(f.name, 48, y + 32, 26, f.on ? t.text : t.dim, LB);
-                cv.text(tag, 48 + cv.textWidth(f.name, 26, LB) + 18, y + 32, 17, t.dim, L);
                 const line = !f.on ? tr('off') : stt.error && (!stt.ok || stt.failedAt > stt.ok) ? tr('Error') + ': ' + stt.error
                     : stt.ok ? n + ' ' + tr('stories') + '  ·  ' + T.age(lang(), stt.ok) : tr('waiting for the next update');
                 cv.text(wrap(cv, f.url, 900, 17, L, 1)[0], 48, y + 58, 17, t.dim, L);

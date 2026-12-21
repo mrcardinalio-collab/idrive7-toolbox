@@ -7,7 +7,7 @@
  *                          name ("digi24.ro"): the feed its home page names (<link rel="alternate" type="...rss/atom">),
  *                          else the usual places (/feed, /rss, /rss.xml, /atom.xml, /index.xml, /feed.xml)
  *   MyFeeds(dataDir)       list(), add({ url, name }), toggle(id), remove(id); the built-in sources (sources.js)
- *                          the driver removed: hide(id), isHidden(id), hidden(), restore()
+ *                          the driver removed (so they stay out after a restart): hide(id), isHidden(id), hidden()
  */
 const fs = require('fs');
 const path = require('path');
@@ -111,7 +111,6 @@ class MyFeeds {
     hide(id) { if (this.removed.indexOf(id) < 0) { this.removed.push(id); this._save(); } }
     isHidden(id) { return this.removed.indexOf(id) >= 0; }
     hidden() { return this.removed.slice(); }
-    restore() { if (this.removed.length) { this.removed = []; this._save(); } }
     remove(id) { const n = this.feeds.length; this.feeds = this.feeds.filter((x) => x.id !== id); if (this.feeds.length !== n) this._save(); }
 }
 

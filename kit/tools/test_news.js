@@ -251,7 +251,6 @@ async function myFeeds() {
     mf.remove(a.id); ok(new M.MyFeeds(dir).list().length === 0, 'removed');
     mf.hide('digi24'); mf.hide('digi24');
     ok(new M.MyFeeds(dir).isHidden('digi24') && mf.hidden().length === 1, 'a built-in source removed, once, kept on disk');
-    mf.restore(); ok(!new M.MyFeeds(dir).isHidden('digi24'), 'restored');
     fs.rmSync(dir, { recursive: true, force: true });
 }
 
