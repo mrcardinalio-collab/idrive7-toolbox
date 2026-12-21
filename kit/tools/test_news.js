@@ -249,6 +249,9 @@ async function myFeeds() {
     ok(new M.MyFeeds(dir).list().length === 1 && mf.sources()[0].group === 'mine', 'kept on disk, as a source of Mine');
     mf.toggle(a.id); ok(mf.sources().length === 0 && mf.list().length === 1, 'switched off: no source');
     mf.remove(a.id); ok(new M.MyFeeds(dir).list().length === 0, 'removed');
+    mf.hide('digi24'); mf.hide('digi24');
+    ok(new M.MyFeeds(dir).isHidden('digi24') && mf.hidden().length === 1, 'a built-in source removed, once, kept on disk');
+    mf.restore(); ok(!new M.MyFeeds(dir).isHidden('digi24'), 'restored');
     fs.rmSync(dir, { recursive: true, force: true });
 }
 

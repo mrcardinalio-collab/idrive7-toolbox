@@ -31,6 +31,10 @@ const RO = {
     'Mine': 'Ale mele',
     '+ RSS': '+ RSS',
     'My feeds': 'Feed-urile mele',
+    'Feeds': 'Feed-uri',
+    'mine': 'ale mele',
+    'built in': 'incluse',
+    'RESTORE': 'RESTAUREAZĂ',
     '+ ADD FEED': '+ ADAUGĂ FEED',
     "No feed added yet. Press + ADD FEED and type the site (for example digi24.ro) or the feed's address.":
         'Niciun feed adăugat. Apasă + ADAUGĂ FEED și scrie site-ul (de exemplu digi24.ro) sau adresa feed-ului.',

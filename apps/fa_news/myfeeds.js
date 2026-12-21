@@ -6,7 +6,8 @@
  *   find(text, fetchText)  what was typed -> { url, name, count }: a feed's address as it is, or a site's address or
  *                          name ("digi24.ro"): the feed its home page names (<link rel="alternate" type="...rss/atom">),
  *                          else the usual places (/feed, /rss, /rss.xml, /atom.xml, /index.xml, /feed.xml)
- *   MyFeeds(dataDir)       list(), add({ url, name }), toggle(id), remove(id)
+ *   MyFeeds(dataDir)       list(), add({ url, name }), toggle(id), remove(id); the built-in sources (sources.js)
+ *                          the driver removed: hide(id), isHidden(id), hidden(), restore()
  */
 const fs = require('fs');
 const path = require('path');
@@ -84,12 +85,16 @@ async function find(text, fetchText) {
 class MyFeeds {
     constructor(dataDir, log) {
         this.file = dataDir ? path.join(dataDir, 'myfeeds.json') : null; this.log = log;
-        this.feeds = [];
-        try { this.feeds = (JSON.parse(fs.readFileSync(this.file, 'utf8')).feeds || []).filter((f) => f && f.id && f.url); } catch (e) { /* none yet */ }
+        this.feeds = []; this.removed = [];
+        try {
+            const j = JSON.parse(fs.readFileSync(this.file, 'utf8'));
+            this.feeds = (j.feeds || []).filter((f) => f && f.id && f.url);
+            this.removed = (j.removed || []).filter((x) => typeof x === 'string');
+        } catch (e) { /* none yet */ }
     }
     _save() {
         if (!this.file) return;
-        try { fs.writeFileSync(this.file + '.tmp', JSON.stringify({ feeds: this.feeds }, null, 1)); fs.renameSync(this.file + '.tmp', this.file); } catch (e) { if (this.log) this.log.warn('save my feeds: ' + e); }
+        try { fs.writeFileSync(this.file + '.tmp', JSON.stringify({ feeds: this.feeds, removed: this.removed }, null, 1)); fs.renameSync(this.file + '.tmp', this.file); } catch (e) { if (this.log) this.log.warn('save my feeds: ' + e); }
     }
     list() { return this.feeds.slice(); }
     /** the sources of the feeds switched on, as sources.js has them */
@@ -103,6 +108,10 @@ class MyFeeds {
         return f;
     }
     toggle(id) { const f = this.feeds.find((x) => x.id === id); if (f) { f.on = f.on === false; this._save(); } return f; }
+    hide(id) { if (this.removed.indexOf(id) < 0) { this.removed.push(id); this._save(); } }
+    isHidden(id) { return this.removed.indexOf(id) >= 0; }
+    hidden() { return this.removed.slice(); }
+    restore() { if (this.removed.length) { this.removed = []; this._save(); } }
     remove(id) { const n = this.feeds.length; this.feeds = this.feeds.filter((x) => x.id !== id); if (this.feeds.length !== n) this._save(); }
 }
 

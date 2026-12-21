@@ -7,9 +7,9 @@
  *   List          headlines, newest first: source, age, title; tap one (or Open) for the story
  *   Story         the title, the feed's summary, and a QR code of the link to read it all on the phone
  *   Widget        (home screen) the newest headlines, three at a time, turning every few seconds
- *   My feeds      ("+ RSS", the last tab) feeds added in the car: type a site (digi24.ro) or a feed's address on the
- *                 screen's keyboard, the app finds the feed and shows its stories on the "Mine" tab; each one on or
- *                 off, or removed. The keyboard only with the car standing.
+ *   + RSS         (the last tab) every feed: those added in the car (type a site, digi24.ro, or a feed's address on
+ *                 the screen's keyboard; the app finds the feed; their stories on the "Mine" tab) and the built-in
+ *                 ones; each on or off, or removed (the built-in ones can be restored). Keyboard only standing.
  *
  * Sources: RSS / Atom feeds (sources.js), each on or off in Settings. Over the internet the MGU Store's
  * mgu-uplink gives the app; without it the saved headlines stay, with their age. Romanian or English.
@@ -79,9 +79,10 @@ mgu.run({
         let group = 0, sel = 0, top = 0, detail = null;
 
         /* ---------- what is on ---------- */
-        const enabled = () => SOURCES.filter((s) => { const v = settings.get('src_' + s.id); return v === undefined ? s.on !== false : !!v; }).concat(mine.sources());
+        const enabled = () => SOURCES.filter((s) => !mine.isHidden(s.id)).filter((s) => { const v = settings.get('src_' + s.id); return v === undefined ? s.on !== false : !!v; }).concat(mine.sources());
         const groups = () => ['all'].concat(GROUPS.filter((g) => enabled().some((s) => s.group === g)), mine.sources().length ? ['mine'] : [], ['feeds']);
         const onFeeds = () => groups()[group] === 'feeds';
+        let feedsTabShown = false;          // the + RSS tab was the one shown (its own switches change the tabs)
         const maxAge = () => (Number(settings.get('maxAge')) || 24) * 3600e3;
         function list() {
             const g = groups()[group] || 'all';
@@ -226,11 +227,22 @@ mgu.run({
             cv.text(label, x + w / 2, y + h / 2 + size * 0.36, size, o.dim ? t.dim : o.primary ? '#ffffff' : o.color || t.text, at(LB, { align: 'center' }));
             if (run && cv.target && !o.dim) cv.target(x, y, w, h, run, o.key || 'k:' + label + ':' + x + ':' + y, 12);
         }
+        /** the rows of + RSS: my feeds, then the built-in sources not removed */
+        function feedRows() {
+            const own = mine.list().map((f) => ({ id: f.id, name: f.name, url: f.url, on: f.on !== false, own: true }));
+            const built = SOURCES.filter((x) => !mine.isHidden(x.id)).map((x) => {
+                const v = settings.get('src_' + x.id);
+                return { id: x.id, name: x.name, url: x.url, on: v === undefined ? x.on !== false : !!v, group: x.group };
+            });
+            return own.concat(built);
+        }
         function drawFeeds(cv, t) {
-            G.panel(cv, t, 24, TOP, 1552, 468, tr('My feeds') + '  (' + mine.list().length + '/' + MAX_FEEDS + ')', true);
+            G.panel(cv, t, 24, TOP, 1552, 468, tr('Feeds') + '  ·  ' + tr('mine') + ' ' + mine.list().length + '/' + MAX_FEEDS, true);
             kbutton(cv, t, 1236, 54, 320, 54, tr('+ ADD FEED'), () => { if (moving()) return render(); kb = { text: '', busy: false, msg: null, err: false }; return render(); },
                 { primary: !moving(), dim: moving(), size: 24, key: 'addfeed' });
-            const fl = mine.list();
+            const gone = mine.hidden().length;
+            if (gone) kbutton(cv, t, 900, 54, 320, 54, tr('RESTORE') + ' (' + gone + ')', () => { mine.restore(); return onMineChange(); }, { size: 22, key: 'restore' });
+            const fl = feedRows();
             if (!fl.length) {
                 wrap(cv, tr('No feed added yet. Press + ADD FEED and type the site (for example digi24.ro) or the feed\'s address.'), 1300, 28, L, 3)
                     .forEach((ln, j) => cv.text(ln, 800, 250 + j * 40, 28, t.dim, at(L, { align: 'center' })));
@@ -240,21 +252,31 @@ mgu.run({
             feedTop = Math.max(0, Math.min(feedTop, Math.max(0, fl.length - rows)));
             fl.slice(feedTop, feedTop + rows).forEach((f, k) => {
                 const y = Y0 + k * ROW, stt = store.status[f.id] || {}, n = (store.bySource[f.id] || []).length;
-                cv.text(f.name, 48, y + 32, 26, f.on === false ? t.dim : t.text, LB);
-                const line = f.on === false ? tr('off') : stt.error && (!stt.ok || stt.failedAt > stt.ok) ? tr('Error') + ': ' + stt.error
+                const tag = f.own ? tr('mine') : tr('built in') + ' · ' + tr(T.GROUP_NAMES[f.group] || '');
+                cv.text(f.name, 48, y + 32, 26, f.on ? t.text : t.dim, LB);
+                cv.text(tag, 48 + cv.textWidth(f.name, 26, LB) + 18, y + 32, 17, t.dim, L);
+                const line = !f.on ? tr('off') : stt.error && (!stt.ok || stt.failedAt > stt.ok) ? tr('Error') + ': ' + stt.error
                     : stt.ok ? n + ' ' + tr('stories') + '  ·  ' + T.age(lang(), stt.ok) : tr('waiting for the next update');
                 cv.text(wrap(cv, f.url, 900, 17, L, 1)[0], 48, y + 58, 17, t.dim, L);
                 cv.text(wrap(cv, line, 900, 17, L, 1)[0], 48, y + 80, 17, /Error|Eroare/.test(line) ? t.warn : t.dim, L);
-                kbutton(cv, t, 1030, y + 18, 230, 62, f.on === false ? tr('OFF') : tr('ON'), () => { mine.toggle(f.id); return onMineChange(); },
-                    { primary: f.on !== false, size: 24, key: 'tg:' + f.id });
+                kbutton(cv, t, 1030, y + 18, 230, 62, f.on ? tr('ON') : tr('OFF'), () => {
+                    if (f.own) mine.toggle(f.id); else settings.set('src_' + f.id, !f.on);
+                    return onMineChange();
+                }, { primary: f.on, size: 24, key: 'tg:' + f.id });
                 const sure = confirmDel[f.id] && Date.now() - confirmDel[f.id] < 4000;
                 kbutton(cv, t, 1276, y + 18, 270, 62, sure ? tr('SURE?') : tr('REMOVE'), () => {
                     if (!sure) { confirmDel[f.id] = Date.now(); setTimeout(redraw, 4100); return render(); }
-                    delete confirmDel[f.id]; mine.remove(f.id); return onMineChange();
+                    delete confirmDel[f.id];
+                    if (f.own) mine.remove(f.id); else mine.hide(f.id);
+                    return onMineChange();
                 }, { color: t.crit || t.warn, primary: sure, size: 24, key: 'rm:' + f.id });
                 if (k < rows - 1) cv.fillRect(48, y + ROW - 4, 1500, 1, withAlpha('#ffffff', 0.08));
             });
-            if (fl.length > rows) { cv.scroll = true; cv.text((feedTop + 1) + '-' + Math.min(fl.length, feedTop + rows) + ' / ' + fl.length, 1552, 500, 16, t.dim, at(L, { align: 'right' })); }
+            if (fl.length > rows) {
+                cv.scroll = true;
+                const vis = rows * ROW, bh = Math.max(30, vis * rows / fl.length);
+                cv.roundRect(1564, Y0 + (vis - bh) * feedTop / Math.max(1, fl.length - rows), 5, bh, 2, withAlpha(t.text, 0.3));
+            }
         }
         const KEYS = [
             '1234567890-_'.split(''),
@@ -315,7 +337,7 @@ mgu.run({
                 return render();
             }
         }
-        function onMineChange() { lastSig = ''; st.lastRun = 0; st.nextTry = 0; group = Math.min(group, groups().length - 1); return render(); }
+        function onMineChange() { const f = onFeeds(); lastSig = ''; st.lastRun = 0; st.nextTry = 0; group = f ? groups().indexOf('feeds') : Math.min(group, groups().length - 1); return render(); }
 
         function openStory(it) { detail = it; labels(); return render(); }
         function closeStory() { detail = null; labels(); return render(); }
@@ -332,7 +354,8 @@ mgu.run({
         async function render() {
             const t = ctx.theme(), items = list();
             const cv = ctx.canvas(W, H).clear(t.bg);
-            if (onFeeds()) { if (kb) drawKeyboard(cv, t); else drawFeeds(cv, t); }
+            feedsTabShown = onFeeds();
+            if (feedsTabShown) { if (kb) drawKeyboard(cv, t); else drawFeeds(cv, t); }
             else if (detail) drawStory(cv, t, detail); else drawList(cv, t, items);
             const badges = [demo ? { text: 'DEMO', color: 'warn' } : st.busy ? { text: '···', color: 'dim' } : st.error ? { text: 'OFFLINE', color: 'warn' } : null];
             G.frame(cv, t, groups().map((g) => tr(T.GROUP_NAMES[g])), Math.min(group, groups().length - 1), badges);
@@ -340,7 +363,7 @@ mgu.run({
         }
         function redraw() { if (ui.isVisible && ui.isVisible('MAIN')) render().catch((e) => log.error('render', e)); }
         let lastSig = '', lastDraw = 0;
-        const sig = () => [group, sel, top, detail && detail.id, lang(), settings.get('theme'), st.busy, st.error, store.lastOk(), moving(), kb ? kb.text + kb.busy + kb.msg : '', mine.list().length].join('|');
+        const sig = () => [group, sel, top, detail && detail.id, lang(), settings.get('theme'), st.busy, st.error, store.lastOk(), moving(), kb ? kb.text + kb.busy + kb.msg : '', mine.list().length, mine.hidden().length, feedTop].join('|');
         ctx.loop('MAIN', 2, () => {
             if (sig() === lastSig && Date.now() - lastDraw < 60e3) return Promise.resolve();
             lastSig = sig(); lastDraw = Date.now();
@@ -361,7 +384,7 @@ mgu.run({
                 if (!st2) return true;
                 acc -= st2 * 60;
                 const b = feedTop;
-                feedTop = Math.max(0, Math.min(Math.max(0, mine.list().length - 4), feedTop + st2));
+                feedTop = Math.max(0, Math.min(Math.max(0, feedRows().length - 4), feedTop + st2));
                 if (feedTop !== b) render().catch(() => {});
                 return feedTop !== b;
             }
@@ -380,7 +403,7 @@ mgu.run({
         if (ctx.onLayout) ctx.onLayout(redraw);
         settings.onChange((key) => {
             if (key === 'language') labels();
-            if (/^src_/.test(key)) { group = Math.min(group, groups().length - 1); st.lastRun = 0; st.nextTry = 0; }
+            if (/^src_/.test(key)) { if (!kb && feedsTabShown) group = groups().indexOf('feeds'); else group = Math.min(group, groups().length - 1); st.lastRun = 0; st.nextTry = 0; }
             lastSig = ''; redraw();
         });
         labels();
