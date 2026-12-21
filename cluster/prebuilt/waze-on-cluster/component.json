@@ -1,14 +1,14 @@
 {
   "id": "waze-on-cluster",
   "kind": "tool",
-  "version": "0.16.13",
+  "version": "0.18.5",
   "title": "Waze on cluster",
   "description": "Shows the CarPlay or Android Auto map on the instrument cluster: a root helper applies the reversible carplay and aapd patches where each is supported, and the capture, running from boot, decodes the map's H.264 and draws it through the cluster renderer whenever the stream flows",
   "files": [
     {
       "path": "waze-on-cluster",
       "mode": "0755",
-      "sha256": "3fc0a520a2ef8f1d2f28b688a2b411ceb0aa97b0447fa2dcdd373c86502f5837",
+      "sha256": "049625a145aba16d6d0d1d02926aecf95a58509169107190c374ba5b25e09e2a",
       "from": "files/waze-on-cluster"
     },
     {
@@ -20,7 +20,7 @@
     {
       "path": "woc-recovery",
       "mode": "0755",
-      "sha256": "cd8912d4174b2026994ea7b6bbb3c85bb4b302ee32810acff94c9d085c8edc3a",
+      "sha256": "0d556af166fbb10a9cb6bdde301f315d646202a20d96fba2398e00426dd933a3",
       "from": "files/woc-recovery"
     },
     {
@@ -38,7 +38,7 @@
     {
       "path": "waze-on-cluster.conf",
       "mode": "0644",
-      "sha256": "84ba4100528ac46e02fab174eee8d65821750916424a63d60abe4bbc415d331b",
+      "sha256": "bb8ec9811e8c8f5fde714f0039c3e5a533ab9ca26d727fa1212bbe3c76903c66",
       "from": "files/waze-on-cluster.conf"
     },
     {
@@ -50,14 +50,32 @@
     {
       "path": "carplay_patch.js",
       "mode": "0644",
-      "sha256": "c5cf4fb7640d8bfd6803a3d5550f6cc088f1404f6afbc8b27e47125f26bffbf2",
+      "sha256": "bfd23049a58df8ea4908ad1b0b6cc5fd13f38f8b5c0368f7722dd1733cbc6ab4",
       "from": "files/carplay_patch.js"
     },
     {
       "path": "carplay_locate.js",
       "mode": "0644",
-      "sha256": "23358e85ae4bdab700ac62c0bc4e6a1b8ab7c330d105973715865d25f47c894b",
+      "sha256": "1d19d604ef16b3a31b4e5429d61162f94f0f357b61a626b57c32671a882559de",
       "from": "files/carplay_locate.js"
+    },
+    {
+      "path": "cinemo_view_locate.js",
+      "mode": "0644",
+      "sha256": "a2c34702c11032ee6b3e6cc54cde9378bf73cdef62d1f4b53cda19d00cb9d655",
+      "from": "files/cinemo_view_locate.js"
+    },
+    {
+      "path": "cinemo_layouts_locate.js",
+      "mode": "0644",
+      "sha256": "3dc0deea30a569a6e519a91c37a87d0d6982ec49e1bb79d1e1f915333b3900d2",
+      "from": "files/cinemo_layouts_locate.js"
+    },
+    {
+      "path": "cinemo_aa_layouts_locate.js",
+      "mode": "0644",
+      "sha256": "31683deb5b10f95e3b7f58575c59e087e0664778d3a8adc04833368dcde5968c",
+      "from": "files/cinemo_aa_layouts_locate.js"
     },
     {
       "path": "safe_area.js",
@@ -68,7 +86,7 @@
     {
       "path": "aapd_patch.js",
       "mode": "0644",
-      "sha256": "57005b84bc1d9c641bb37df3dc4fb935c788ae452cb0de9d762356ccf2317bbe",
+      "sha256": "8583facf70eeb00aa02d0569c8708c8d935bd8134627a533ce3b7ed872150c0f",
       "from": "files/aapd_patch.js"
     },
     {
@@ -86,37 +104,37 @@
     {
       "path": "aapd_conf.js",
       "mode": "0644",
-      "sha256": "098da7a857e3a510a02c07065e4c8cbfbe77243cd450666d4814c243ea3497ca",
+      "sha256": "ab2f14172bd5d44a9d6f54895c2cc0a63046406ed1ede1d5e9df3dbca5ca9a18",
       "from": "files/aapd_conf.js"
     },
     {
       "path": "coding.js",
       "mode": "0644",
-      "sha256": "ccf03ce82e5cfe55a1f203c7ca13455c967198d80825a7da6ce0bb49877f796f",
+      "sha256": "2f4b4b45325a3669ccdae4becf0e2f04c4cf5c3a353a2d995269c8fd02152145",
       "from": "files/coding.js"
     },
     {
       "path": "patchd.js",
       "mode": "0644",
-      "sha256": "6d49c83787d388833d0ba21474c0f69663a736537d34941a3d24a722a4943be0",
+      "sha256": "00fcc7b9e409fa4d37a3e4761564edec5863d4e74fb9312d382bddc76c513387",
       "from": "files/patchd.js"
     },
     {
       "path": "recovery.js",
       "mode": "0644",
-      "sha256": "afdff529a7194cee8e345af737379b8ee6960f2faca5aa7f1d00395eed44f140",
+      "sha256": "3757d05b93c432dab6ae9715febe6b95d0aad14dcd3b68f1247b430e56c7f438",
       "from": "files/recovery.js"
     },
     {
       "path": "inmem.js",
       "mode": "0644",
-      "sha256": "3cb4c0d3e3ba0ac567a8973dc6496d16c3ce28e7b0c24fea9a6487c12647ac64",
+      "sha256": "a470042f6864c1f5944f21f1fe6e457ddd508ca087c2036392c0780e5d97ae60",
       "from": "files/inmem.js"
     },
     {
       "path": "libwocpatch.so",
       "mode": "0644",
-      "sha256": "3626aed828059b2fe0ff7b7ff9508d960c8dfe5da87255dea7414acbd6e22d6f",
+      "sha256": "dfc3783cc1cda7c8595e0c7589e0cd42a0e43537941afeeea519491ba4ad1683",
       "from": "files/libwocpatch.so"
     },
     {
@@ -152,7 +170,7 @@
     {
       "path": "head_unit.js",
       "mode": "0644",
-      "sha256": "591ef7248908db7dc85a2e492c4dfd848d0bc7af11230ac93bb131c5ed190c54",
+      "sha256": "ddf3f49613dc2ebbb27a732030f8483078d122b4ed7e92feb5d7e84c1ca1567d",
       "from": "files/head_unit.js"
     },
     {
@@ -228,9 +246,27 @@
       "from": "files/group_dir.js"
     },
     {
+      "path": "layouts.js",
+      "mode": "0644",
+      "sha256": "b9032ab9108d150efdef3c25694c7984bfbe47b3a403201543577c32ccebeae0",
+      "from": "files/layouts.js"
+    },
+    {
+      "path": "layout_claims.js",
+      "mode": "0644",
+      "sha256": "9d88a60d698d1f1aef6e0e1bada8aa7e2501f0ea6f173d76949ce7f57a4489a0",
+      "from": "files/layout_claims.js"
+    },
+    {
+      "path": "cluster_map_layouts.js",
+      "mode": "0644",
+      "sha256": "587642597be186cb2b4e3dd2b9ba3d9068160cefe4156370cd29788c9cba63fe",
+      "from": "files/cluster_map_layouts.js"
+    },
+    {
       "path": "collect-logs.sh",
       "mode": "0755",
-      "sha256": "21f5425017c9a1ab008988754ed83f3de2b2e803abac5ef11f7af09ff499b554",
+      "sha256": "39ca55568c0304e07ca1bd5b9b52d9cddc7ff2e7ad18be2845ad32ece5825872",
       "from": "files/collect-logs.sh"
     },
     {
@@ -250,6 +286,12 @@
       "mode": "0644",
       "sha256": "6fa4f9efd751cfb7878bd574cc2a6f6950fc021b018ce1ec704a15954d4c19f6",
       "from": "files/LICENSE-OFL-1.1.txt"
+    },
+    {
+      "path": "LICENSE-MPL-2.0.txt",
+      "mode": "0644",
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+      "from": "files/LICENSE-MPL-2.0.txt"
     },
     {
       "path": "fonts/card-ko.font",
@@ -444,7 +486,8 @@
     }
   ],
   "mguHmi": [
-    "ID7"
+    "ID7",
+    "ID8"
   ],
   "crashNames": [
     "aapd"
