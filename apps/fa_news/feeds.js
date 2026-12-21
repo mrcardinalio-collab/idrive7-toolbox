@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const https = require('https');
+const http = require('http');
 const { URL } = require('url');     // (Node 8: not a global yet)
 let tls = null;
 try { tls = require('./kit/tls_dates'); } catch (e) { tls = null; }
@@ -26,12 +27,14 @@ function fetchText(url, hops) {
     return new Promise((resolve, reject) => {
         let u;
         try { u = new URL(url); } catch (e) { return reject(new Error('bad address ' + url)); }
-        if (u.protocol !== 'https:') return reject(new Error('not https: ' + url));
-        const opts = { hostname: u.hostname, port: 443, path: u.pathname + u.search, method: 'GET', timeout: TIMEOUT_MS,
+        // https (most feeds), or plain http for the few sites without it
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') return reject(new Error('not a web address: ' + url));
+        const plain = u.protocol === 'http:';
+        const opts = { hostname: u.hostname, port: u.port || (plain ? 80 : 443), path: u.pathname + u.search, method: 'GET', timeout: TIMEOUT_MS,
             headers: { 'User-Agent': UA, Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*', 'Accept-Encoding': 'gzip' } };
         let done = false;
         const fail = (e) => { if (!done) { done = true; reject(e); } };
-        const req = (tls ? tls.request : https.request)(opts, (res) => {
+        const req = (plain ? http.request : tls ? tls.request : https.request)(opts, (res) => {
             if (res.statusCode >= 300 && res.statusCode < 400 && res.headers && res.headers.location) {
                 res.resume && res.resume();
                 if (hops >= MAX_REDIRECTS) return fail(new Error('too many redirects'));
@@ -140,6 +143,15 @@ function attr(block, tagName, name, where) {
 
 function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
 
+/** The feed's own name (its channel's or feed's title), or ''. */
+function feedTitle(xml) {
+    xml = String(xml || '');
+    const head = xml.split(/<(?:item|entry)[\s>]/i)[0];
+    return clean(tag(head, ['title'])).slice(0, 60);
+}
+/** true when the text is an RSS or Atom feed (not a web page). */
+function isFeed(xml) { return /<(rss|feed|rdf:RDF)[\s>]/i.test(String(xml || '').slice(0, 4000)); }
+
 /** The items of an RSS 2.0, RSS 1.0 or Atom feed, newest first. */
 function parse(xml, source, now) {
     xml = String(xml || '');
@@ -201,4 +213,4 @@ class Store {
     lastOk() { return Object.keys(this.status).reduce((m, k) => Math.max(m, this.status[k].ok || 0), 0); }
 }
 
-module.exports = { fetchText, parse, clean, decode, Store, hash };
+module.exports = { fetchText, parse, clean, decode, Store, hash, feedTitle, isFeed, tag, attr };

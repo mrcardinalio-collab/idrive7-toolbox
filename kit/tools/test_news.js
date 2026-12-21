@@ -158,8 +158,8 @@ async function requests() {
     ok(err && /redirects/.test(err.message), 'a redirect loop stops');
     err = null; try { await F.fetchText('https://none.ro/x'); } catch (e) { err = e; }
     ok(err && /HTTP 404/.test(err.message), 'HTTP errors are errors');
-    err = null; try { await F.fetchText('http://plain.ro/x'); } catch (e) { err = e; }
-    ok(err && /not https/.test(err.message), 'only https');
+    err = null; try { await F.fetchText('ftp://plain.ro/x'); } catch (e) { err = e; }
+    ok(err && /not a web address/.test(err.message), 'only http and https');
     tlsMod.request = real;
 }
 
@@ -209,7 +209,50 @@ fs.readdirSync(APP).filter((f) => f.endsWith('.js')).forEach((f) => {
     ok(!/\b(URLSearchParams|fetch\(|globalThis|structuredClone|Object\.fromEntries)|\.(flat|flatMap|matchAll|replaceAll)\(|\.at\(-/.test(code), f + ': no API newer than Node 8');
 });
 
-requests().catch((e) => ok(false, 'requests: ' + e.stack)).then(() => {
+// my feeds: finding a feed from what was typed, without the internet
+async function myFeeds() {
+    console.log('my feeds');
+    const M = require(path.join(APP, 'myfeeds.js'));
+    ok(M.normalize('digi24.ro') === 'https://digi24.ro/', 'site name -> https address');
+    ok(M.normalize('http://x.ro/rss') === 'http://x.ro/rss', 'http kept');
+    ok(M.normalize('nu e adresa') === null && M.normalize('ftp://a.ro') === null, 'not a web address');
+    const RSS = '<?xml version="1.0"?><rss version="2.0"><channel><title>Site de test</title><item><title>Prima</title><link>https://t.ro/1</link><pubDate>Mon, 21 Dec 2026 08:00:00 GMT</pubDate></item></channel></rss>';
+    const pages = {
+        'https://digi24.ro/': '<html><head><link rel="alternate" type="application/rss+xml" title="x" href="/rss"></head></html>',
+        'https://digi24.ro/rss': RSS,
+        'https://feed.ro/feed': RSS,
+        'https://feed.ro/': '<html>nimic</html>',
+        'https://www.bare.ro/': '<html><head><link type="application/atom+xml" rel="alternate" href="https://www.bare.ro/atom"/></head></html>',
+        'https://www.bare.ro/atom': '<feed xmlns="http://www.w3.org/2005/Atom"><title>Bare</title><entry><title>Unu</title><link href="https://www.bare.ro/1"/><updated>2026-12-21T08:00:00Z</updated></entry></feed>',
+    };
+    const asked = [];
+    const fake = (u) => { asked.push(u); return pages[u] !== undefined ? Promise.resolve(pages[u]) : Promise.reject(new Error('HTTP 404')); };
+    let f = await M.find('digi24.ro', fake);
+    ok(f.url === 'https://digi24.ro/rss' && f.name === 'Site de test' && f.count === 1, 'the feed the home page names: ' + JSON.stringify(f));
+    f = await M.find('https://digi24.ro/rss', fake);
+    ok(f.url === 'https://digi24.ro/rss', 'a feed address as it is');
+    f = await M.find('feed.ro', fake);
+    ok(f.url === 'https://feed.ro/feed', 'no link in the page: the usual /feed');
+    f = await M.find('bare.ro', fake);
+    ok(f.url === 'https://www.bare.ro/atom' && f.name === 'Bare', 'no answer without www.: with it, Atom');
+    let err = null;
+    try { await M.find('gol.ro', fake); } catch (e) { err = e.message; }
+    ok(err === 'HTTP 404' || err === 'no feed found on this site', 'nothing there: a reason (' + err + ')');
+    pages['https://gol.ro/'] = '<html></html>';
+    try { await M.find('gol.ro', fake); } catch (e) { err = e.message; }
+    ok(err === 'no feed found on this site', 'a site without a feed: no feed found');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'myfeeds-'));
+    const mf = new M.MyFeeds(dir);
+    const a = mf.add({ url: 'https://digi24.ro/rss', name: 'Digi' });
+    let dup = null; try { mf.add({ url: 'https://digi24.ro/rss', name: 'x' }); } catch (e) { dup = e.message; }
+    ok(dup === 'already added', 'the same feed twice: refused');
+    ok(new M.MyFeeds(dir).list().length === 1 && mf.sources()[0].group === 'mine', 'kept on disk, as a source of Mine');
+    mf.toggle(a.id); ok(mf.sources().length === 0 && mf.list().length === 1, 'switched off: no source');
+    mf.remove(a.id); ok(new M.MyFeeds(dir).list().length === 0, 'removed');
+    fs.rmSync(dir, { recursive: true, force: true });
+}
+
+requests().then(myFeeds).catch((e) => ok(false, 'requests: ' + e.stack)).then(() => {
     fs.rmSync(tmp, { recursive: true, force: true });
     console.log(fails ? fails + ' of ' + n + ' checks FAILED' : 'all ' + n + ' checks passed');
     process.exit(fails ? 1 : 0);

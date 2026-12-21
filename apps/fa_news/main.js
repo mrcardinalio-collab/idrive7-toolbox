@@ -7,6 +7,9 @@
  *   List          headlines, newest first: source, age, title; tap one (or Open) for the story
  *   Story         the title, the feed's summary, and a QR code of the link to read it all on the phone
  *   Widget        (home screen) the newest headlines, three at a time, turning every few seconds
+ *   My feeds      ("+ RSS", the last tab) feeds added in the car: type a site (digi24.ro) or a feed's address on the
+ *                 screen's keyboard, the app finds the feed and shows its stories on the "Mine" tab; each one on or
+ *                 off, or removed. The keyboard only with the car standing.
  *
  * Sources: RSS / Atom feeds (sources.js), each on or off in Settings. Over the internet the MGU Store's
  * mgu-uplink gives the app; without it the saved headlines stay, with their age. Romanian or English.
@@ -18,6 +21,7 @@ const qrcodegen = require('./kit/qrcodegen');
 const T = require('./texts');
 const F = require('./feeds');
 const { GROUPS, SOURCES } = require('./sources');
+const { MyFeeds, find: findFeed, MAX: MAX_FEEDS } = require('./myfeeds');
 const sample = require('./sample');
 
 const W = 1600, H = 520, TOP = 44;
@@ -60,16 +64,29 @@ mgu.run({
         const onCar = !!(ctx.signals && ctx.signals.hasNative && ctx.signals.hasNative());
         const demo = !onCar && !process.env.NEWS_LIVE;
         const store = new F.Store(ctx.dataDir, log);
+        const mine = new MyFeeds(ctx.dataDir, log);
+        // the keyboard of "+ RSS" (null: the list of my feeds); the car's speed (typing only standing)
+        let kb = null, feedTop = 0, speed = null;
+        const confirmDel = {};
+        if (onCar && ctx.signals.watch) {
+            ctx.signals.watch('de.bmw.infotainment.vehicle.Vehicle2', '1', {
+                statusCarSpeed2: (v) => { const r = v && v.speedVehicleCentreOfGravity; speed = typeof r === 'number' && r !== 65535 ? r * 0.015625 : null; },
+            }, log).catch(() => {});
+        }
+        const moving = () => speed !== null && speed >= 5;
 
         const st = { busy: false, failures: 0, nextTry: 0, lastRun: 0, failed: 0, error: null };
         let group = 0, sel = 0, top = 0, detail = null;
 
         /* ---------- what is on ---------- */
-        const enabled = () => SOURCES.filter((s) => { const v = settings.get('src_' + s.id); return v === undefined ? s.on !== false : !!v; });
-        const groups = () => ['all'].concat(GROUPS.filter((g) => enabled().some((s) => s.group === g)));
+        const enabled = () => SOURCES.filter((s) => { const v = settings.get('src_' + s.id); return v === undefined ? s.on !== false : !!v; }).concat(mine.sources());
+        const groups = () => ['all'].concat(GROUPS.filter((g) => enabled().some((s) => s.group === g)), mine.sources().length ? ['mine'] : [], ['feeds']);
+        const onFeeds = () => groups()[group] === 'feeds';
         const maxAge = () => (Number(settings.get('maxAge')) || 24) * 3600e3;
         function list() {
             const g = groups()[group] || 'all';
+            if (g === 'feeds') return [];
+            if (demo && g === 'mine') return store.items(mine.sources().map((s) => s.id), maxAge(), Date.now());
             if (demo) return sample.items().filter((i) => g === 'all' || i.group === g);
             const ids = enabled().filter((s) => g === 'all' || s.group === g).map((s) => s.id);
             return store.items(ids, maxAge(), Date.now());
@@ -81,10 +98,10 @@ mgu.run({
             if (demo || st.busy || now < st.nextTry) return false;
             return now - st.lastRun >= intervalMs();
         }
-        async function update(why) {
-            if (st.busy || demo) return;
+        async function update(why, only) {
+            if (st.busy || (demo && !only)) return;
             st.busy = true; redraw();
-            const srcs = enabled(), now = Date.now();
+            const srcs = only || enabled(), now = Date.now();
             log.info('update (' + why + '): ' + srcs.length + ' sources');
             let ok = 0, failed = 0, lastErr = null;
             // two at a time: quick enough, gentle on the uplink
@@ -199,6 +216,107 @@ mgu.run({
             }
         }
 
+        /* ---------- + RSS: my feeds, and the keyboard to add one ---------- */
+        function kbutton(cv, t, x, y, w, h, label, run, o) {
+            o = o || {};
+            const c = o.color || t.sel || t.accent;
+            cv.roundRect(x, y, w, h, 12, o.primary ? withAlpha(c, 0.85) : withAlpha('#ffffff', o.dim ? 0.03 : 0.08));
+            if (!o.primary) cv.strokeRoundRect(x, y, w, h, 12, 2, withAlpha(o.color || '#ffffff', o.color ? 0.7 : 0.22));
+            const size = o.size || Math.min(30, h * 0.46);
+            cv.text(label, x + w / 2, y + h / 2 + size * 0.36, size, o.dim ? t.dim : o.primary ? '#ffffff' : o.color || t.text, at(LB, { align: 'center' }));
+            if (run && cv.target && !o.dim) cv.target(x, y, w, h, run, o.key || 'k:' + label + ':' + x + ':' + y, 12);
+        }
+        function drawFeeds(cv, t) {
+            G.panel(cv, t, 24, TOP, 1552, 468, tr('My feeds') + '  (' + mine.list().length + '/' + MAX_FEEDS + ')', true);
+            kbutton(cv, t, 1236, 54, 320, 54, tr('+ ADD FEED'), () => { if (moving()) return render(); kb = { text: '', busy: false, msg: null, err: false }; return render(); },
+                { primary: !moving(), dim: moving(), size: 24, key: 'addfeed' });
+            const fl = mine.list();
+            if (!fl.length) {
+                wrap(cv, tr('No feed added yet. Press + ADD FEED and type the site (for example digi24.ro) or the feed\'s address.'), 1300, 28, L, 3)
+                    .forEach((ln, j) => cv.text(ln, 800, 250 + j * 40, 28, t.dim, at(L, { align: 'center' })));
+                return;
+            }
+            const ROW = 96, Y0 = 126, rows = 4;
+            feedTop = Math.max(0, Math.min(feedTop, Math.max(0, fl.length - rows)));
+            fl.slice(feedTop, feedTop + rows).forEach((f, k) => {
+                const y = Y0 + k * ROW, stt = store.status[f.id] || {}, n = (store.bySource[f.id] || []).length;
+                cv.text(f.name, 48, y + 32, 26, f.on === false ? t.dim : t.text, LB);
+                const line = f.on === false ? tr('off') : stt.error && (!stt.ok || stt.failedAt > stt.ok) ? tr('Error') + ': ' + stt.error
+                    : stt.ok ? n + ' ' + tr('stories') + '  ·  ' + T.age(lang(), stt.ok) : tr('waiting for the next update');
+                cv.text(wrap(cv, f.url, 900, 17, L, 1)[0], 48, y + 58, 17, t.dim, L);
+                cv.text(wrap(cv, line, 900, 17, L, 1)[0], 48, y + 80, 17, /Error|Eroare/.test(line) ? t.warn : t.dim, L);
+                kbutton(cv, t, 1030, y + 18, 230, 62, f.on === false ? tr('OFF') : tr('ON'), () => { mine.toggle(f.id); return onMineChange(); },
+                    { primary: f.on !== false, size: 24, key: 'tg:' + f.id });
+                const sure = confirmDel[f.id] && Date.now() - confirmDel[f.id] < 4000;
+                kbutton(cv, t, 1276, y + 18, 270, 62, sure ? tr('SURE?') : tr('REMOVE'), () => {
+                    if (!sure) { confirmDel[f.id] = Date.now(); setTimeout(redraw, 4100); return render(); }
+                    delete confirmDel[f.id]; mine.remove(f.id); return onMineChange();
+                }, { color: t.crit || t.warn, primary: sure, size: 24, key: 'rm:' + f.id });
+                if (k < rows - 1) cv.fillRect(48, y + ROW - 4, 1500, 1, withAlpha('#ffffff', 0.08));
+            });
+            if (fl.length > rows) { cv.scroll = true; cv.text((feedTop + 1) + '-' + Math.min(fl.length, feedTop + rows) + ' / ' + fl.length, 1552, 500, 16, t.dim, at(L, { align: 'right' })); }
+        }
+        const KEYS = [
+            '1234567890-_'.split(''),
+            'qwertyuiop/:'.split(''),
+            'asdfghjkl.?='.split(''),
+            'zxcvbnm&%@'.split('').concat(['DEL']),
+        ];
+        const SHORT = ['https://', 'www.', '.ro', '.com', '/feed', '/rss'];
+        function drawKeyboard(cv, t) {
+            G.panel(cv, t, 24, TOP, 1552, 468, tr('Add an RSS feed'), true);
+            if (moving()) {
+                cv.text(tr('Feeds can be added only with the car standing'), 800, 260, 30, t.warn, at(LB, { align: 'center' }));
+                kbutton(cv, t, 650, 330, 300, 64, tr('Back'), () => { kb = null; return render(); }, { key: 'kbback' });
+                return;
+            }
+            // the typed text, its end in view
+            cv.roundRect(40, 100, 1520, 58, 10, withAlpha('#ffffff', 0.07));
+            cv.strokeRoundRect(40, 100, 1520, 58, 10, 2, withAlpha(t.sel || t.accent, 0.8));
+            let shown = kb.text;
+            while (shown && cv.textWidth(shown + '|', 30, L) > 1480) shown = shown.slice(1);
+            cv.text(kb.text ? shown + (kb.busy ? '' : '|') : tr('site or feed address, e.g. digi24.ro'), 60, 140, 30, kb.text ? t.text : t.dim, L);
+            cv.text(kb.msg || ' ', 1552, 82, 20, kb.err ? t.warn : t.dim, at(L, { align: 'right' }));
+            const kw = (1520 - 11 * 8) / 12, kh = 52, y0 = 172;
+            const type = (s) => () => { if (kb.busy) return; kb.text = (kb.text + s).slice(0, 300); kb.msg = null; kb.err = false; return render(); };
+            KEYS.forEach((row, r) => {
+                let x = 40;
+                row.forEach((c) => {
+                    const w = c === 'DEL' ? kw * 2 + 8 : kw;
+                    if (c === 'DEL') kbutton(cv, t, x, y0 + r * (kh + 8), w, kh, tr('< DELETE'), () => { if (!kb.busy) { kb.text = kb.text.slice(0, -1); kb.msg = null; } return render(); }, { size: 24, dim: kb.busy, key: 'kdel' });
+                    else kbutton(cv, t, x, y0 + r * (kh + 8), w, kh, c, type(c), { size: 30, dim: kb.busy, key: 'k' + r + c });
+                    x += w + 8;
+                });
+            });
+            const y4 = y0 + 4 * (kh + 8);
+            let x = 40;
+            SHORT.forEach((sc) => { kbutton(cv, t, x, y4, 150, kh, sc, type(sc), { size: 24, dim: kb.busy, key: 'ks' + sc }); x += 158; });
+            kbutton(cv, t, x, y4, 220, kh, tr('Cancel'), () => { kb = null; return render(); }, { size: 24, key: 'kcancel' });
+            x += 228;
+            kbutton(cv, t, x, y4, 1560 - x, kh, kb.busy ? tr('Searching...') : tr('ADD'), () => addFeed(), { primary: !kb.busy && !!kb.text, dim: kb.busy || !kb.text, size: 26, key: 'kadd' });
+        }
+        async function addFeed() {
+            if (!kb || kb.busy || !kb.text) return render();
+            if (moving()) return render();
+            kb.busy = true; kb.err = false; kb.msg = tr('Looking for the feed...'); render().catch(() => {});
+            const k = kb;
+            try {
+                const f = await findFeed(k.text, F.fetchText);
+                const added = mine.add(f);
+                log.info('my feed added: ' + added.name + ' ' + added.url);
+                kb = null;
+                await update('new feed', [{ id: added.id, name: added.name, group: 'mine', url: added.url }]);
+                return onMineChange();
+            } catch (e) {
+                k.busy = false; k.err = true;
+                const m = String(e && e.message || e);
+                k.msg = tr('Not added') + ': ' + (lang() === 'ro' ? T.why(m) : m);
+                log.warn('add feed ' + k.text + ': ' + m);
+                return render();
+            }
+        }
+        function onMineChange() { lastSig = ''; st.lastRun = 0; st.nextTry = 0; group = Math.min(group, groups().length - 1); return render(); }
+
         function openStory(it) { detail = it; labels(); return render(); }
         function closeStory() { detail = null; labels(); return render(); }
         function nextStory() {
@@ -214,14 +332,15 @@ mgu.run({
         async function render() {
             const t = ctx.theme(), items = list();
             const cv = ctx.canvas(W, H).clear(t.bg);
-            if (detail) drawStory(cv, t, detail); else drawList(cv, t, items);
+            if (onFeeds()) { if (kb) drawKeyboard(cv, t); else drawFeeds(cv, t); }
+            else if (detail) drawStory(cv, t, detail); else drawList(cv, t, items);
             const badges = [demo ? { text: 'DEMO', color: 'warn' } : st.busy ? { text: '···', color: 'dim' } : st.error ? { text: 'OFFLINE', color: 'warn' } : null];
             G.frame(cv, t, groups().map((g) => tr(T.GROUP_NAMES[g])), Math.min(group, groups().length - 1), badges);
             await ui.image('MAIN_GFX', cv);
         }
         function redraw() { if (ui.isVisible && ui.isVisible('MAIN')) render().catch((e) => log.error('render', e)); }
         let lastSig = '', lastDraw = 0;
-        const sig = () => [group, sel, top, detail && detail.id, lang(), settings.get('theme'), st.busy, st.error, store.lastOk()].join('|');
+        const sig = () => [group, sel, top, detail && detail.id, lang(), settings.get('theme'), st.busy, st.error, store.lastOk(), moving(), kb ? kb.text + kb.busy + kb.msg : '', mine.list().length].join('|');
         ctx.loop('MAIN', 2, () => {
             if (sig() === lastSig && Date.now() - lastDraw < 60e3) return Promise.resolve();
             lastSig = sig(); lastDraw = Date.now();
@@ -229,12 +348,23 @@ mgu.run({
         }, { maxFps: 6 });
 
         ui.onClick('BTN_PAGE', () => { group = (group + 1) % groups().length; sel = 0; top = 0; detail = null; labels(); return render(); });
-        ui.onClick('BTN_DOWN', () => nextStory());
+        ui.onClick('BTN_DOWN', () => (onFeeds() ? render() : nextStory()));
         ui.onClick('BTN_OPEN', () => { if (detail) return closeStory(); const items = list(); return items[sel] ? openStory(items[sel]) : render(); });
-        ctx.onTab((i) => { group = i; sel = 0; top = 0; detail = null; labels(); return render(); });
+        ctx.onTab((i) => { group = i; sel = 0; top = 0; detail = null; kb = null; labels(); return render(); });
         // a finger dragged on the list, or the knob turned on it: one row at a time
         let acc = 0;
         ctx.onScroll((dy) => {
+            if (onFeeds()) {
+                if (kb) return false;
+                acc += dy;
+                const st2 = Math.trunc(acc / 60);
+                if (!st2) return true;
+                acc -= st2 * 60;
+                const b = feedTop;
+                feedTop = Math.max(0, Math.min(Math.max(0, mine.list().length - 4), feedTop + st2));
+                if (feedTop !== b) render().catch(() => {});
+                return feedTop !== b;
+            }
             if (detail) return false;
             const n = list().length;
             acc += dy;
@@ -254,6 +384,12 @@ mgu.run({
             lastSig = ''; redraw();
         });
         labels();
+        // the preview tool on a PC: NEWS_PREVIEW=feeds (the + RSS tab) or keyboard[:text]
+        if (!onCar && process.env.NEWS_PREVIEW) {
+            group = groups().indexOf('feeds');
+            const m = /^keyboard(?::(.*))?$/.exec(process.env.NEWS_PREVIEW);
+            if (m) kb = { text: m[1] || '', busy: false, msg: null, err: false };
+        }
 
         /* ---------- home-screen widget ---------- */
         if (ctx.widget) {

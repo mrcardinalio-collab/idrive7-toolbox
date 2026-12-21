@@ -28,9 +28,45 @@ const RO = {
     'stories': 'știri',
     'sources failed': 'surse nu au răspuns',
     'Demo data': 'Date demo',
+    'Mine': 'Ale mele',
+    '+ RSS': '+ RSS',
+    'My feeds': 'Feed-urile mele',
+    '+ ADD FEED': '+ ADAUGĂ FEED',
+    "No feed added yet. Press + ADD FEED and type the site (for example digi24.ro) or the feed's address.":
+        'Niciun feed adăugat. Apasă + ADAUGĂ FEED și scrie site-ul (de exemplu digi24.ro) sau adresa feed-ului.',
+    'off': 'oprit',
+    'Error': 'Eroare',
+    'waiting for the next update': 'se încarcă la următoarea actualizare',
+    'ON': 'PORNIT',
+    'OFF': 'OPRIT',
+    'REMOVE': 'ȘTERGE',
+    'SURE?': 'SIGUR?',
+    'Add an RSS feed': 'Adaugă un feed RSS',
+    'Feeds can be added only with the car standing': 'Feed-urile se adaugă doar cu mașina oprită',
+    'site or feed address, e.g. digi24.ro': 'site sau adresa feed-ului, de ex. digi24.ro',
+    '< DELETE': '< ȘTERGE',
+    'Cancel': 'Renunță',
+    'ADD': 'ADAUGĂ',
+    'Searching...': 'Caut...',
+    'Looking for the feed...': 'Caut feed-ul...',
+    'Not added': 'Nu s-a adăugat',
 };
+/* the reasons myfeeds.js gives, in Romanian */
+const WHY = {
+    'not a web address': 'nu e o adresă web',
+    'no feed found on this site': 'n-am găsit niciun feed pe acest site',
+    'the feed has no stories': 'feed-ul nu are știri',
+    'already added': 'e deja adăugat',
+    'timed out': 'nu răspunde (timp depășit)',
+};
+function why(m) {
+    if (WHY[m]) return WHY[m];
+    if (/^at most \d+ feeds$/.test(m)) return 'cel mult ' + m.replace(/\D+/g, '') + ' feed-uri';
+    if (/ENOTFOUND|EAI_AGAIN|getaddrinfo/.test(m)) return 'site-ul nu există sau nu e internet';
+    return m;
+}
 
-const GROUP_NAMES = { all: 'All', ro: 'Romania', autotech: 'Auto & Tech', world: 'World', sport: 'Sport' };
+const GROUP_NAMES = { all: 'All', ro: 'Romania', autotech: 'Auto & Tech', world: 'World', sport: 'Sport', mine: 'Mine', feeds: '+ RSS' };
 
 const lang = (l) => (l === 'en' ? 'en' : 'ro');
 function tr(l, s) { return lang(l) === 'ro' && Object.prototype.hasOwnProperty.call(RO, s) ? RO[s] : s; }
@@ -43,4 +79,4 @@ function age(l, at, now) {
     return lang(l) === 'ro' ? 'acum ' + v : v + ' ' + tr(l, 'ago');
 }
 
-module.exports = { tr, age, RO, GROUP_NAMES };
+module.exports = { tr, age, RO, GROUP_NAMES, why };

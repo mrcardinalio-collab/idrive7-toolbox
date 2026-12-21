@@ -68,6 +68,11 @@ Capturile sunt făcute pe PC, cu date demo.
   - **Sport:** GSP, Sport.ro, Antena Sport, BBC Sport (oprită implicit)
 - **Diacriticele** se afișează corect, la fel și literele accentuate din nume străine (é, ö, č, ł…). Emoji și alte alfabete sunt omise.
 - **Fără internet** rămân afișate știrile salvate, cu vechimea lor.
+- **Feed-urile tale, adăugate din mașină:** pe fila **+ RSS** apeși **+ Adaugă feed** și scrii pe tastatura de pe ecran site-ul (de exemplu `digi24.ro`) sau adresa feed-ului. Aplicația găsește singură feed-ul site-ului (din pagina lui sau la adresele obișnuite, `/feed`, `/rss`), îl verifică și îl adaugă cu numele lui. Știrile lor apar pe fila **Ale mele** și în **Toate**. Fiecare feed se pornește, se oprește sau se șterge de pe aceeași filă (cel mult 20). Tastatura merge doar cu mașina oprită.
+
+| | |
+|---|---|
+| ![Știri: feed-urile mele](docs/screenshots/stiri-feeduri.png) | ![Știri: adaugă un feed](docs/screenshots/stiri-rss.png) |
 
 ### Setări
 
@@ -247,6 +252,7 @@ The screenshots above were taken on a PC, with demo data.
   - **Sport:** GSP, Sport.ro, Antena Sport, BBC Sport (off by default)
 - **Diacritics** show correctly, as do the accented letters of foreign names (é, ö, č, ł…). Emoji and other scripts are left out.
 - **Without internet** the saved headlines stay on screen, with their age.
+- **Your own feeds, added in the car:** on the **+ RSS** tab press **+ Add feed** and type the site (for example `digi24.ro`) or the feed's address on the screen's keyboard. The app finds the site's feed itself (named in its page, or at the usual `/feed`, `/rss`), checks it and adds it under its own name. Their stories show on the **Mine** tab and in **All**. Each feed can be switched on or off or removed on the same tab (at most 20). The keyboard works only with the car standing.
 
 #### Settings
 
