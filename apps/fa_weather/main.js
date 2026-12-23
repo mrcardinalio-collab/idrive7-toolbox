@@ -23,7 +23,7 @@ const icons = require('./icons');
 const W8 = require('./weather');
 const { Gps } = require('./gps');
 const sample = require('./sample');
-const cities = require('./cities');   // РѕРєСЂСѓРіР° -> СЂРµРіРёРѕРЅС‹ -> РіРѕСЂРѕРґР° (РґР»СЏ РІС‹Р±РѕСЂР° РІСЂСѓС‡РЅСѓСЋ)
+const cities = require('./cities');   // РіРѕСЂРѕРґР° РґР»СЏ СЂСѓС‡РЅРѕРіРѕ РІС‹Р±РѕСЂР°: РѕРєСЂСѓРі -> СЂРµРіРёРѕРЅ -> РіРѕСЂРѕРґ
 
 const W = 1600, H = 520, TOP = 44;
 const PAGES = ['Now', 'Hourly', '7 days'];
@@ -76,27 +76,110 @@ mgu.run({
         };
         if (st.fc && st.fc.where) { st.place = st.fc.where.name; st.forPos = st.fc.where; st.source = st.fc.where.source; }
         if (demo) { st.fc = sample.forecast(); st.place = 'BucureИ™ti'; st.source = 'city'; }
-        // РІС‹Р±СЂР°РЅРЅС‹Р№ РІ СЃРїРёСЃРєРµ РіРѕСЂРѕРґ: РєРѕРѕСЂРґРёРЅР°С‚С‹ РёР· РєСЌС€Р° РёР»Рё РїРѕРёСЃРє РІ С„РѕРЅРµ
-        const savedCity = settings.get('city');
-        if (savedCity) { cityName = savedCity; const g0 = cache.geo(savedCity); if (g0) { cityPos = g0; } else resolveCity(savedCity); }
 
         /* ---------- where ---------- */
-        /** { lat, lon, source: 'gps' | 'saved' | 'city', name?, custom? } for the forecast now. */
+        /** { lat, lon, source: 'gps' | 'saved' | 'city', name? } for the forecast now. */
         function where() {
-            const mode = settings.get('location') || 'gps';
-            if (mode !== 'gps' && CITIES[mode]) { const c = CITIES[mode]; return { lat: c[1], lon: c[2], source: 'city', name: c[0] }; }
+            // РіРѕСЂРѕРґ, РІС‹Р±СЂР°РЅРЅС‹Р№ РІ СЃРїРёСЃРєРµ (city picker), РІ РїСЂРёРѕСЂРёС‚РµС‚Рµ; РЅРёР¶Рµ вЂ” РІСЃС‚СЂРѕРµРЅРЅС‹Р№ СЃРїРёСЃРѕРє РёР· РЅР°СЃС‚СЂРѕРµРє Рё GPS
             const city = settings.get('city');
             if (city) {
                 if (cityPos && cityName === city) return { lat: cityPos.lat, lon: cityPos.lon, source: 'city', name: cityName, custom: true };
                 const g = cache.geo(city);
                 if (g) { cityPos = g; cityName = city; return { lat: g.lat, lon: g.lon, source: 'city', name: city, custom: true }; }
-                resolveCity(city);          // coordinates are being looked up; until then GPS / fallback
+                resolveCity(city);          // РєРѕРѕСЂРґРёРЅР°С‚С‹ Р·Р°РїСЂР°С€РёРІР°СЋС‚СЃСЏ; РґРѕ РѕС‚РІРµС‚Р° вЂ” GPS / Р·Р°РїР°СЃРЅРѕР№ РіРѕСЂРѕРґ
             }
+            const mode = settings.get('location') || 'gps';
+            if (mode !== 'gps' && CITIES[mode]) { const c = CITIES[mode]; return { lat: c[1], lon: c[2], source: 'city', name: c[0] }; }
             const f = gps.fix();
             if (f) return { lat: f.lat, lon: f.lon, source: gps.live() ? 'gps' : 'saved' };
             const c = CITIES[settings.get('fallback')] || CITIES.bucuresti;
             return { lat: c[1], lon: c[2], source: 'city', name: c[0] };
         }
+
+        /* ---------- city picker ---------- */
+        // Р СѓС‡РЅРѕР№ РІС‹Р±РѕСЂ РіРѕСЂРѕРґР°: С‚СЂРё СЃРїРёСЃРєР° (РѕРєСЂСѓРі -> СЂРµРіРёРѕРЅ -> РіРѕСЂРѕРґ). Р›РёСЃС‚Р°РµС‚ РєРЅРѕРїРєР° В«РЎР»РµРґСѓСЋС‰Р°СЏ СЃС‚СЂР°РЅРёС†Р°В»,
+        // РІС‹Р±РёСЂР°РµС‚ В«РћР±РЅРѕРІРёС‚СЊВ», РєРЅРѕРїРєР° В«РќР°СЃС‚СЂРѕР№РєРёВ» РѕС‚РєСЂС‹РІР°РµС‚ Рё Р·Р°РєСЂС‹РІР°РµС‚ СЃРїРёСЃРѕРє. РљРѕРѕСЂРґРёРЅР°С‚С‹ РІС‹Р±СЂР°РЅРЅРѕРіРѕ РіРѕСЂРѕРґР°
+        // РїСЂРёР»РѕР¶РµРЅРёРµ СЃРїСЂР°С€РёРІР°РµС‚ Сѓ РіРµРѕРєРѕРґРµСЂР° Open-Meteo РїРѕ РЅР°Р·РІР°РЅРёСЋ (weather.js, geocode) Рё Р·Р°РїРѕРјРёРЅР°РµС‚ РІ РєСЌС€Рµ.
+        let picker = null;              // null | { level: 'district' | 'region' | 'city', district?, region?, sel }
+        let cityName = null, cityPos = null;
+        let resolving = null, geoNext = 0;
+
+        /** РќР°Р·РІР°РЅРёРµ РіРѕСЂРѕРґР° -> РєРѕРѕСЂРґРёРЅР°С‚С‹; РѕС‚РІРµС‚ Р·Р°РїРѕРјРёРЅР°РµС‚СЃСЏ, РїРѕРІС‚РѕСЂРЅС‹Р№ Р·Р°РїСЂРѕСЃ вЂ” РЅРµ СЂР°РЅСЊС€Рµ С‡РµРј С‡РµСЂРµР· РјРёРЅСѓС‚Сѓ. */
+        function resolveCity(name, force) {
+            if (resolving === name) return;
+            if (!force && Date.now() < geoNext) return;
+            resolving = name; geoNext = Date.now() + 60e3;
+            W8.geocode(name, lang()).then((r) => {
+                resolving = null;
+                if (!r) { log.warn('city not found: ' + name); return; }
+                cache.addGeo(name, { lat: r.lat, lon: r.lon, found: r.name || name });
+                if (name === settings.get('city')) {
+                    cityName = name; cityPos = cache.geo(name);
+                    st.nextTry = 0; update('city');
+                }
+            }, (e) => { resolving = null; log.warn('geocode: ' + e.message); });
+        }
+
+        const backLabel = () => (lang() === 'ru' ? 'в†ђ РќР°Р·Р°Рґ' : 'в†ђ Back');
+
+        function pickerList() {
+            const q = [];
+            if (picker.level === 'district') {
+                q.push({ label: lang() === 'ru' ? 'GPS Р°РІС‚РѕРјРѕР±РёР»СЏ' : 'Car GPS',
+                    act: () => { settings.set('city', ''); picker = null; render().catch(() => {}); } });
+                Object.keys(cities).forEach((d) => q.push({ label: d,
+                    act: () => { picker = { level: 'region', district: d, sel: 0 }; render().catch(() => {}); } }));
+                return q;
+            }
+            if (picker.level === 'region') {
+                q.push({ label: backLabel(), act: () => { picker = { level: 'district', sel: 0 }; render().catch(() => {}); } });
+                Object.entries(cities[picker.district] || {}).forEach(([r, v]) => q.push(typeof v === 'string'
+                    ? { label: v, act: () => pickCity(v) }
+                    : { label: r, act: () => { picker = { level: 'city', district: picker.district, region: r, sel: 0 }; render().catch(() => {}); } }));
+                return q;
+            }
+            q.push({ label: backLabel(), act: () => { picker = { level: 'region', district: picker.district, sel: 0 }; render().catch(() => {}); } });
+            Object.values((cities[picker.district] || {})[picker.region] || {}).forEach((n) => q.push({ label: n, act: () => pickCity(n) }));
+            return q;
+        }
+
+        function pickCity(name) {
+            settings.set('city', name);
+            picker = null;
+            render().catch(() => {});
+        }
+
+        function pickerMove(d) {
+            const list = pickerList();
+            picker.sel = (picker.sel + d + list.length) % Math.max(1, list.length);
+            render().catch(() => {});
+        }
+
+        function pickerSelect() {
+            const it = pickerList()[picker.sel];
+            if (it && it.act) it.act();
+        }
+
+        const PICKER_ROWS = 10, PICKER_H = 36;
+        function drawPicker(cv, t) {
+            const list = pickerList();
+            picker.sel = Math.min(picker.sel, Math.max(0, list.length - 1));
+            const titles = { district: lang() === 'ru' ? 'Р’С‹Р±РѕСЂ РіРѕСЂРѕРґР°' : 'Choose a city', region: picker.district, city: picker.region };
+            G.panel(cv, t, 24, TOP, 1552, 468, titles[picker.level], true);
+            const start = Math.max(0, Math.min(picker.sel - 5, list.length - PICKER_ROWS));
+            list.slice(start, start + PICKER_ROWS).forEach((it, i) => {
+                const y = 128 + i * PICKER_H, cur = start + i === picker.sel;
+                if (cur) cv.fillRect(40, y - 26, 1520, PICKER_H - 6, withAlpha(t.text, 0.12));
+                cv.text(fit(cv, it.label, 1460, 26, LB), 64, y, 26, cur ? t.text : t.dim, LB);
+            });
+            cv.text(lang() === 'ru' ? 'РЎР»РµРґСѓСЋС‰Р°СЏ СЃС‚СЂР°РЅРёС†Р° вЂ” РЅРёР¶Рµ   В·   РћР±РЅРѕРІРёС‚СЊ вЂ” РІС‹Р±СЂР°С‚СЊ   В·   РќР°СЃС‚СЂРѕР№РєРё вЂ” РЅР°Р·Р°Рґ'
+                                    : 'Next page вЂ” down   В·   Refresh вЂ” select   В·   Settings вЂ” back',
+                800, 478, 18, t.dim, Object.assign({ align: 'center' }, L));
+        }
+
+            // РіРѕСЂРѕРґ, РІС‹Р±СЂР°РЅРЅС‹Р№ СЂР°РЅСЊС€Рµ: РєРѕРѕСЂРґРёРЅР°С‚С‹ РёР· РєСЌС€Р°, РёРЅР°С‡Рµ Р·Р°РїСЂРѕСЃ РІ С„РѕРЅРµ
+        const savedCity = settings.get('city');
+        if (savedCity) { const g0 = cache.geo(savedCity); if (g0) { cityName = savedCity; cityPos = g0; } else resolveCity(savedCity); }
 
         /* ---------- updates ---------- */
         const intervalMs = () => (Number(settings.get('refresh')) || 30) * 60e3;
@@ -136,7 +219,6 @@ mgu.run({
         async function rename() {
             if (!st.forPos || demo) return;
             const w = st.forPos;
-            if (w.source === 'city' && w.custom) { st.place = w.name; redraw(); return; }
             if (w.source === 'city') { const c = Object.keys(CITIES).map((k) => CITIES[k]).find((x) => W8.km({ lat: x[1], lon: x[2] }, w) < 1); st.place = c ? c[0] : st.place; redraw(); return; }
             const known = cache.place(w, lang());
             if (known) { st.place = known; redraw(); return; }
@@ -193,85 +275,6 @@ mgu.run({
                 return st.fc ? tr('No internet: showing the last forecast') + ' (' + ageText() + ')' : online ? st.error : tr('Waiting for internet...');
             }
             return st.fc ? tr('Updated') + ' ' + ageText() : '';
-        }
-
-        /* ---------- city picker ---------- */
-        // Р’С‹Р±РѕСЂ РіРѕСЂРѕРґР° РІСЂСѓС‡РЅСѓСЋ: С‚СЂРё СЃРїРёСЃРєР° (РѕРєСЂСѓРі -> СЂРµРіРёРѕРЅ -> РіРѕСЂРѕРґ), Р»РёСЃС‚Р°СЋС‚СЃСЏ РєРЅРѕРїРєРѕР№
-        // "РЎР»РµРґСѓСЋС‰Р°СЏ СЃС‚СЂР°РЅРёС†Р°", РІС‹Р±РёСЂР°СЋС‚СЃСЏ РєРЅРѕРїРєРѕР№ "РћР±РЅРѕРІРёС‚СЊ". РљРѕРѕСЂРґРёРЅР°С‚С‹ Р±РµСЂСѓС‚СЃСЏ Сѓ Open-Meteo
-        // РїРѕ РЅР°Р·РІР°РЅРёСЋ (weather.js geocode) Рё СЃРѕС…СЂР°РЅСЏСЋС‚СЃСЏ РІ РєСЌС€.
-        let picker = null;              // null | { level: 'district'|'region'|'city', district?, region?, sel }
-        let cityName = null, cityPos = null;
-        let resolving = null, geoNext = 0;
-
-        function resolveCity(name, force) {
-            if (resolving === name) return;
-            if (!force && Date.now() < geoNext) return;
-            resolving = name; geoNext = Date.now() + 60e3;
-            W8.geocode(name, lang()).then((r) => {
-                resolving = null;
-                if (!r) { log.warn('city not found: ' + name); return; }
-                cache.addGeo(name, { lat: r.lat, lon: r.lon, found: r.name || name });
-                if (name === settings.get('city')) {
-                    cityName = name; cityPos = cache.geo(name);
-                    st.nextTry = 0; update('city');
-                }
-            }, (e) => { resolving = null; log.warn('geocode: ' + e.message); });
-        }
-
-        const backLabel = () => (lang() === 'ru' ? 'в†ђ РќР°Р·Р°Рґ' : 'в†ђ Back');
-
-        function pickerList() {
-            const q = [];
-            if (picker.level === 'district') {
-                q.push({ label: lang() === 'ru' ? 'GPS Р°РІС‚РѕРјРѕР±РёР»СЏ' : 'Car GPS',
-                    act: () => { settings.set('city', ''); picker = null; render().catch(() => {}); } });
-                Object.keys(cities).forEach((d) => q.push({ label: d,
-                    act: () => { picker = { level: 'region', district: d, sel: 0 }; render().catch(() => {}); } }));
-                return q;
-            }
-            if (picker.level === 'region') {
-                q.push({ label: backLabel(), act: () => { picker = { level: 'district', sel: 0 }; render().catch(() => {}); } });
-                Object.entries(cities[picker.district] || {}).forEach(([r, v]) => q.push(typeof v === 'string'
-                    ? { label: v, act: () => pickCity(v) }
-                    : { label: r, act: () => { picker = { level: 'city', district: picker.district, region: r, sel: 0 }; render().catch(() => {}); } }));
-                return q;
-            }
-            q.push({ label: backLabel(), act: () => { picker = { level: 'region', district: picker.district, sel: 0 }; render().catch(() => {}); } });
-            Object.values((cities[picker.district] || {})[picker.region] || {}).forEach((n) => q.push({ label: n, act: () => pickCity(n) }));
-            return q;
-        }
-
-        function pickCity(name) {
-            settings.set('city', name);
-            picker = null;
-            render().catch(() => {});
-        }
-
-        function pickerMove(d) {
-            const list = pickerList();
-            picker.sel = (picker.sel + d + list.length) % Math.max(1, list.length);
-            render().catch(() => {});
-        }
-
-        function pickerSelect() {
-            const it = pickerList()[picker.sel];
-            if (it && it.act) it.act();
-        }
-
-        const PICKER_ROWS = 11, PICKER_H = 36;
-        function drawPicker(cv, t) {
-            const list = pickerList();
-            picker.sel = Math.min(picker.sel, Math.max(0, list.length - 1));
-            const titles = { district: 'Р’С‹Р±РѕСЂ РіРѕСЂРѕРґР°', region: picker.district, city: picker.region };
-            G.panel(cv, t, 24, TOP, 1552, 468, titles[picker.level], true);
-            const start = Math.max(0, Math.min(picker.sel - 5, list.length - PICKER_ROWS));
-            list.slice(start, start + PICKER_ROWS).forEach((it, i) => {
-                const y = 132 + i * PICKER_H, cur = start + i === picker.sel;
-                if (cur) cv.fillRect(40, y - 26, 1520, PICKER_H - 6, withAlpha(t.text, 0.12));
-                cv.text(fit(cv, it.label, 1460, 26, LB), 64, y, 26, cur ? t.text : t.dim, LB);
-            });
-            cv.text(lang() === 'ru' ? 'РЎР»РµРґСѓСЋС‰Р°СЏ СЃС‚СЂР°РЅРёС†Р° вЂ” РЅРёР¶Рµ  В·  РћР±РЅРѕРІРёС‚СЊ вЂ” РІС‹Р±СЂР°С‚СЊ' : 'Next page вЂ” down  В·  Refresh вЂ” select',
-                800, 476, 18, t.dim, Object.assign({ align: 'center' }, L));
         }
 
         /* ---------- pages ---------- */
@@ -404,8 +407,8 @@ mgu.run({
         async function render() {
             const t = ctx.theme();
             const cv = ctx.canvas(W, H).clear(t.bg);
-            if (picker) { drawPicker(cv, t); await ui.image('MAIN_GFX', cv); shown = true; return; }
-            if (!st.fc) noData(cv, t);
+            if (picker) drawPicker(cv, t);
+            else if (!st.fc) noData(cv, t);
             else if (page === 0) drawNow(cv, t);
             else if (page === 1) drawHourly(cv, t);
             else drawDays(cv, t);
@@ -432,11 +435,21 @@ mgu.run({
         }
         ui.onClick('BTN_PAGE', () => { if (picker) return pickerMove(1); page = (page + 1) % PAGES.length; return render(); });
         ui.onClick('BTN_REFRESH', () => { if (picker) return pickerSelect(); st.nextTry = 0; return update('button'); });
-        ctx.onTab((i) => { page = i; return render(); });
+        ui.onClick('BTN_SETTINGS', () => { picker = picker ? null : { level: 'district', sel: 0 }; return render(); });
+        ctx.onTab((i) => { if (picker) picker = null; page = i; return render(); });
         if (ctx.onLayout) ctx.onLayout(redraw);
         settings.onChange((key) => {
             if (key === 'language') { labels(); rename(); }
-            if (key === 'location' || key === 'fallback' || key === 'city') { st.nextTry = 0; update('setting'); }
+            if (key === 'location' || key === 'fallback') { st.nextTry = 0; update('setting'); }
+            if (key === 'city') {
+                st.nextTry = 0;
+                const c = settings.get('city');
+                if (c) {
+                    const g = cache.geo(c);
+                    if (g) { cityName = c; cityPos = g; update('setting'); }
+                    else resolveCity(c, true);      // update() РІС‹Р·РѕРІРµС‚СЃСЏ, РєРѕРіРґР° РїСЂРёРґСѓС‚ РєРѕРѕСЂРґРёРЅР°С‚С‹
+                } else update('setting');           // СЃРЅРѕРІР° GPS
+            }
             lastSig = ''; redraw();
         });
         labels();
