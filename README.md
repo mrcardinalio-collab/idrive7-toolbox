@@ -31,9 +31,9 @@
 | Страница | Содержание |
 |---|---|
 | **Сейчас** | погодный символ (иконка, например, солнце, облако, дождь); температура; «ощущается как» (температура с учётом влажности и ветра); максимальная/минимальная температура сегодня; влажность; ветер и порывы ветра; осадки; атмосферное давление; облачность (или «облака»); УФ‑индекс; вероятность дождя; восход и закат; плюс температура снаружи, считанная с датчика автомобиля. |
-| **Pe ore** | următoarele 24 de ore: la fiecare 2 ore simbol, temperatură și șanse de ploaie, apoi graficul orar al temperaturii peste barele cu șanse de ploaie |
-| **7 zile** | simbol, max/min, un indicator de interval pe scara săptămânii, șanse și cantitate de ploaie, vântul maxim |
-| **Widget** | locul, simbolul, temperatura, descrierea, max/min și următoarele ore, din 3 în 3 |
+| **по часам** | Следующие 24 часа: каждые 2 часа — символ (иконка, например, солнце, облако, дождь), температура и вероятность дождя, затем почасовой график температуры поверх столбцов с вероятностью дождя». |
+| **7 дней** | Символ (иконка, например, солнце, облако, дождь), максимум/минимум, индикатор интервала на недельной шкале, шансы и количество осадков, максимальный ветер |
+| **Виджет в меню BMW** | место, пиктограмма, температура, описание, макс / мин и следующие часы, 3 в 3 |
 
 - **Locația:** GPS-ul mașinii, citit din interfața SOME/IP `de.bmw.infotainment.navigation.positioning.Positioning` (`currentLocation`, cu `rawPositionData` ca rezervă). Fără fix GPS se folosește ultima poziție salvată, apoi orașul ales în Setări. Poți alege și un oraș fix.
 - **Datele** vin de la [Open-Meteo](https://open-meteo.com) (gratuit, fără cont și fără cheie, CC BY 4.0), iar numele localității de la [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org).
