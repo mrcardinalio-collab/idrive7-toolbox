@@ -23,7 +23,7 @@ const icons = require('./icons');
 const W8 = require('./weather');
 const { Gps } = require('./gps');
 const sample = require('./sample');
-const cities = require('./cities');   // РіРѕСЂРѕРґР° РґР»СЏ СЂСѓС‡РЅРѕРіРѕ РІС‹Р±РѕСЂР°: РѕРєСЂСѓРі -> СЂРµРіРёРѕРЅ -> РіРѕСЂРѕРґ
+const cities = require('./cities');   // города для ручного выбора: округ -> регион -> город
 
 const W = 1600, H = 520, TOP = 44;
 const PAGES = ['Now', 'Hourly', '7 days'];
@@ -32,19 +32,19 @@ const LB = { literal: true, font: 'bold' };
 const RETRY_MS = [60e3, 120e3, 300e3, 600e3];     // after a failed update: try again after 1, 2, 5, then every 10 min
 const MOVED_KM = 8;                              // the forecast follows the car once it is this far from where it was for
 const CITIES = {
-    bucuresti: ['BucureИ™ti', 44.4268, 26.1025], cluj: ['Cluj-Napoca', 46.7712, 23.6236], iasi: ['IaИ™i', 47.1585, 27.6014],
-    timisoara: ['TimiИ™oara', 45.7489, 21.2087], constanta: ['ConstanИ›a', 44.1598, 28.6348], brasov: ['BraИ™ov', 45.6427, 25.5887],
+    bucuresti: ['București', 44.4268, 26.1025], cluj: ['Cluj-Napoca', 46.7712, 23.6236], iasi: ['Iași', 47.1585, 27.6014],
+    timisoara: ['Timișoara', 45.7489, 21.2087], constanta: ['Constanța', 44.1598, 28.6348], brasov: ['Brașov', 45.6427, 25.5887],
     craiova: ['Craiova', 44.3302, 23.7949], sibiu: ['Sibiu', 45.7983, 24.1256], oradea: ['Oradea', 47.0465, 21.9189],
-    galati: ['GalaИ›i', 45.4353, 28.0080], ploiesti: ['PloieИ™ti', 44.9462, 26.0365], pitesti: ['PiteИ™ti', 44.8565, 24.8692],
+    galati: ['Galați', 45.4353, 28.0080], ploiesti: ['Ploiești', 44.9462, 26.0365], pitesti: ['Pitești', 44.8565, 24.8692],
     suceava: ['Suceava', 47.6514, 26.2556],
     // russian cities (added)
-    yalta: ['РЇР»С‚Р°', 44.4987, 34.1663], simferopol: ['РЎРёРјС„РµСЂРѕРїРѕР»СЊ', 44.9521, 34.1029], sevastopol: ['РЎРµРІР°СЃС‚РѕРїРѕР»СЊ', 44.6175, 33.5257],
-    alushta: ['РђР»СѓС€С‚Р°', 44.6791, 34.4106], sudak: ['РЎСѓРґР°Рє', 44.8468, 34.9747], feodosia: ['Р¤РµРѕРґРѕСЃРёСЏ', 45.0280, 35.3817],
-    evpatoria: ['Р•РІРїР°С‚РѕСЂРёСЏ', 45.1902, 33.3625], kerch: ['РљРµСЂС‡СЊ', 45.3560, 36.4673], bakhchisaray: ['Р‘Р°С…С‡РёСЃР°СЂР°Р№', 44.7513, 33.8598],
+    yalta: ['Ялта', 44.4987, 34.1663], simferopol: ['Симферополь', 44.9521, 34.1029], sevastopol: ['Севастополь', 44.6175, 33.5257],
+    alushta: ['Алушта', 44.6791, 34.4106], sudak: ['Судак', 44.8468, 34.9747], feodosia: ['Феодосия', 45.0280, 35.3817],
+    evpatoria: ['Евпатория', 45.1902, 33.3625], kerch: ['Керчь', 45.3560, 36.4673], bakhchisaray: ['Бахчисарай', 44.7513, 33.8598],
 };
 
 const isNum = (v) => typeof v === 'number' && isFinite(v);
-const deg = (v) => (isNum(v) ? Math.round(v) + 'В°' : '--');
+const deg = (v) => (isNum(v) ? Math.round(v) + '°' : '--');
 /** Local time of a Unix time at the forecast's place: a Date read with getUTC*(). */
 const local = (unix, offset) => new Date((unix + (offset || 0)) * 1000);
 const hhmm = (d) => ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
@@ -75,18 +75,18 @@ mgu.run({
             outside: null, outsideAt: 0, forPos: null, source: null,
         };
         if (st.fc && st.fc.where) { st.place = st.fc.where.name; st.forPos = st.fc.where; st.source = st.fc.where.source; }
-        if (demo) { st.fc = sample.forecast(); st.place = 'BucureИ™ti'; st.source = 'city'; }
+        if (demo) { st.fc = sample.forecast(); st.place = 'București'; st.source = 'city'; }
 
         /* ---------- where ---------- */
         /** { lat, lon, source: 'gps' | 'saved' | 'city', name? } for the forecast now. */
         function where() {
-            // РіРѕСЂРѕРґ, РІС‹Р±СЂР°РЅРЅС‹Р№ РІ СЃРїРёСЃРєРµ (city picker), РІ РїСЂРёРѕСЂРёС‚РµС‚Рµ; РЅРёР¶Рµ вЂ” РІСЃС‚СЂРѕРµРЅРЅС‹Р№ СЃРїРёСЃРѕРє РёР· РЅР°СЃС‚СЂРѕРµРє Рё GPS
+            // город, выбранный в списке (city picker), в приоритете; ниже — встроенный список из настроек и GPS
             const city = settings.get('city');
             if (city) {
                 if (cityPos && cityName === city) return { lat: cityPos.lat, lon: cityPos.lon, source: 'city', name: cityName, custom: true };
                 const g = cache.geo(city);
                 if (g) { cityPos = g; cityName = city; return { lat: g.lat, lon: g.lon, source: 'city', name: city, custom: true }; }
-                resolveCity(city);          // РєРѕРѕСЂРґРёРЅР°С‚С‹ Р·Р°РїСЂР°С€РёРІР°СЋС‚СЃСЏ; РґРѕ РѕС‚РІРµС‚Р° вЂ” GPS / Р·Р°РїР°СЃРЅРѕР№ РіРѕСЂРѕРґ
+                resolveCity(city);          // координаты запрашиваются; до ответа — GPS / запасной город
             }
             const mode = settings.get('location') || 'gps';
             if (mode !== 'gps' && CITIES[mode]) { const c = CITIES[mode]; return { lat: c[1], lon: c[2], source: 'city', name: c[0] }; }
@@ -97,14 +97,14 @@ mgu.run({
         }
 
         /* ---------- city picker ---------- */
-        // Р СѓС‡РЅРѕР№ РІС‹Р±РѕСЂ РіРѕСЂРѕРґР°: С‚СЂРё СЃРїРёСЃРєР° (РѕРєСЂСѓРі -> СЂРµРіРёРѕРЅ -> РіРѕСЂРѕРґ). Р›РёСЃС‚Р°РµС‚ РєРЅРѕРїРєР° В«РЎР»РµРґСѓСЋС‰Р°СЏ СЃС‚СЂР°РЅРёС†Р°В»,
-        // РІС‹Р±РёСЂР°РµС‚ В«РћР±РЅРѕРІРёС‚СЊВ», РєРЅРѕРїРєР° В«РќР°СЃС‚СЂРѕР№РєРёВ» РѕС‚РєСЂС‹РІР°РµС‚ Рё Р·Р°РєСЂС‹РІР°РµС‚ СЃРїРёСЃРѕРє. РљРѕРѕСЂРґРёРЅР°С‚С‹ РІС‹Р±СЂР°РЅРЅРѕРіРѕ РіРѕСЂРѕРґР°
-        // РїСЂРёР»РѕР¶РµРЅРёРµ СЃРїСЂР°С€РёРІР°РµС‚ Сѓ РіРµРѕРєРѕРґРµСЂР° Open-Meteo РїРѕ РЅР°Р·РІР°РЅРёСЋ (weather.js, geocode) Рё Р·Р°РїРѕРјРёРЅР°РµС‚ РІ РєСЌС€Рµ.
+        // Ручной выбор города: три списка (округ -> регион -> город). Листает кнопка «Следующая страница»,
+        // выбирает «Обновить», кнопка «Настройки» открывает и закрывает список. Координаты выбранного города
+        // приложение спрашивает у геокодера Open-Meteo по названию (weather.js, geocode) и запоминает в кэше.
         let picker = null;              // null | { level: 'district' | 'region' | 'city', district?, region?, sel }
         let cityName = null, cityPos = null;
         let resolving = null, geoNext = 0;
 
-        /** РќР°Р·РІР°РЅРёРµ РіРѕСЂРѕРґР° -> РєРѕРѕСЂРґРёРЅР°С‚С‹; РѕС‚РІРµС‚ Р·Р°РїРѕРјРёРЅР°РµС‚СЃСЏ, РїРѕРІС‚РѕСЂРЅС‹Р№ Р·Р°РїСЂРѕСЃ вЂ” РЅРµ СЂР°РЅСЊС€Рµ С‡РµРј С‡РµСЂРµР· РјРёРЅСѓС‚Сѓ. */
+        /** Название города -> координаты; ответ запоминается, повторный запрос — не раньше чем через минуту. */
         function resolveCity(name, force) {
             if (resolving === name) return;
             if (!force && Date.now() < geoNext) return;
@@ -120,12 +120,12 @@ mgu.run({
             }, (e) => { resolving = null; log.warn('geocode: ' + e.message); });
         }
 
-        const backLabel = () => (lang() === 'ru' ? 'в†ђ РќР°Р·Р°Рґ' : 'в†ђ Back');
+        const backLabel = () => (lang() === 'ru' ? '← Назад' : '← Back');
 
         function pickerList() {
             const q = [];
             if (picker.level === 'district') {
-                q.push({ label: lang() === 'ru' ? 'GPS Р°РІС‚РѕРјРѕР±РёР»СЏ' : 'Car GPS',
+                q.push({ label: lang() === 'ru' ? 'GPS автомобиля' : 'Car GPS',
                     act: () => { settings.set('city', ''); picker = null; render().catch(() => {}); } });
                 Object.keys(cities).forEach((d) => q.push({ label: d,
                     act: () => { picker = { level: 'region', district: d, sel: 0 }; render().catch(() => {}); } }));
@@ -164,7 +164,7 @@ mgu.run({
         function drawPicker(cv, t) {
             const list = pickerList();
             picker.sel = Math.min(picker.sel, Math.max(0, list.length - 1));
-            const titles = { district: lang() === 'ru' ? 'Р’С‹Р±РѕСЂ РіРѕСЂРѕРґР°' : 'Choose a city', region: picker.district, city: picker.region };
+            const titles = { district: lang() === 'ru' ? 'Выбор города' : 'Choose a city', region: picker.district, city: picker.region };
             G.panel(cv, t, 24, TOP, 1552, 468, titles[picker.level], true);
             const start = Math.max(0, Math.min(picker.sel - 5, list.length - PICKER_ROWS));
             list.slice(start, start + PICKER_ROWS).forEach((it, i) => {
@@ -172,12 +172,12 @@ mgu.run({
                 if (cur) cv.fillRect(40, y - 26, 1520, PICKER_H - 6, withAlpha(t.text, 0.12));
                 cv.text(fit(cv, it.label, 1460, 26, LB), 64, y, 26, cur ? t.text : t.dim, LB);
             });
-            cv.text(lang() === 'ru' ? 'РЎР»РµРґСѓСЋС‰Р°СЏ СЃС‚СЂР°РЅРёС†Р° вЂ” РЅРёР¶Рµ   В·   РћР±РЅРѕРІРёС‚СЊ вЂ” РІС‹Р±СЂР°С‚СЊ   В·   РќР°СЃС‚СЂРѕР№РєРё вЂ” РЅР°Р·Р°Рґ'
-                                    : 'Next page вЂ” down   В·   Refresh вЂ” select   В·   Settings вЂ” back',
+            cv.text(lang() === 'ru' ? 'Следующая страница — ниже   ·   Обновить — выбрать   ·   Настройки — назад'
+                                    : 'Next page — down   ·   Refresh — select   ·   Settings — back',
                 800, 478, 18, t.dim, Object.assign({ align: 'center' }, L));
         }
 
-            // РіРѕСЂРѕРґ, РІС‹Р±СЂР°РЅРЅС‹Р№ СЂР°РЅСЊС€Рµ: РєРѕРѕСЂРґРёРЅР°С‚С‹ РёР· РєСЌС€Р°, РёРЅР°С‡Рµ Р·Р°РїСЂРѕСЃ РІ С„РѕРЅРµ
+            // город, выбранный раньше: координаты из кэша, иначе запрос в фоне
         const savedCity = settings.get('city');
         if (savedCity) { const g0 = cache.geo(savedCity); if (g0) { cityName = savedCity; cityPos = g0; } else resolveCity(savedCity); }
 
@@ -260,7 +260,7 @@ mgu.run({
             const m = Math.round((Date.now() - st.fc.at) / 60e3);
             if (m < 1) return tr('just now');
             const l = lang();
-            const v = m < 60 ? m + (l === 'ru' ? ' РјРёРЅ' : ' min') : m < 48 * 60 ? Math.round(m / 60) + (l === 'ru' ? ' С‡' : ' h') : Math.round(m / 1440) + (l === 'ro' ? ' zile' : l === 'ru' ? ' РґРЅРµР№' : ' days');
+            const v = m < 60 ? m + (l === 'ru' ? ' мин' : ' min') : m < 48 * 60 ? Math.round(m / 60) + (l === 'ru' ? ' ч' : ' h') : Math.round(m / 1440) + (l === 'ro' ? ' zile' : l === 'ru' ? ' дней' : ' days');
             return l === 'ro' ? 'acum ' + v : v + ' ' + tr('ago');
         }
         function sourceText() {
@@ -292,18 +292,18 @@ mgu.run({
             const ey = Math.round((left.h - 468) / 2);
             icons.draw(cv, c.weather_code, c.is_day, 170, 210 + ey, 210);
             const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', 300, 262 + ey, 150, t.text, { font: 'num', literal: true });
-            cv.text('В°C', 306 + tw, 172 + ey, 40, t.dim, LB);
+            cv.text('°C', 306 + tw, 172 + ey, 40, t.dim, LB);
             cv.text(fit(cv, T.weather(lang(), c.weather_code), 440, 34, LB), 300, 316 + ey, 34, t.text, LB);
             cv.text(tr('Feels like') + ' ' + deg(c.apparent_temperature), 300, 356 + ey, 26, t.dim, L);
             const hl = tr('max') + ' ' + deg(today.temperature_2m_max) + '   ' + tr('min') + ' ' + deg(today.temperature_2m_min);
             cv.text(hl, 48, 420 + ey * 2, 28, t.text, LB);
-            if (st.outsideAt) cv.text(tr('Outside (car)') + ' ' + (Math.round(st.outside * 10) / 10).toFixed(1) + 'В°', 760, 420 + ey * 2, 24, t.dim, Object.assign({ align: 'right' }, L));
-            cv.text(fit(cv, sourceText() + '  В·  ' + statusText(), 712, 20, L), 48, 470 + ey * 2, 20, st.error ? t.warn : t.dim, L);
+            if (st.outsideAt) cv.text(tr('Outside (car)') + ' ' + (Math.round(st.outside * 10) / 10).toFixed(1) + '°', 760, 420 + ey * 2, 24, t.dim, Object.assign({ align: 'right' }, L));
+            cv.text(fit(cv, sourceText() + '  ·  ' + statusText(), 712, 20, L), 48, 470 + ey * 2, 20, st.error ? t.warn : t.dim, L);
 
             // right: the details, two columns
             const right = G.panel(cv, t, 808, TOP, 768, 468, T.weather(lang(), c.weather_code) === '--' ? '' : tr('Now'), true);
             const ry = Math.round((right.h - 468) / 5);
-            cv.text('Open-Meteo.com (CC BY 4.0) В· OpenStreetMap', 1552, 86, 15, t.dim, Object.assign({ align: 'right' }, L));
+            cv.text('Open-Meteo.com (CC BY 4.0) · OpenStreetMap', 1552, 86, 15, t.dim, Object.assign({ align: 'right' }, L));
             // (Unix seconds with timeformat=unixtime; an ISO local time "2026-12-09T07:48" is read as well)
             const clock = (v) => (isNum(v) ? hhmm(local(v, fc.offset)) : typeof v === 'string' && /T(\d\d:\d\d)/.test(v) ? v.match(/T(\d\d:\d\d)/)[1] : '--');
             const sr = clock(today.sunrise), ss = clock(today.sunset);
@@ -330,7 +330,7 @@ mgu.run({
 
         function drawHourly(cv, t) {
             const fc = st.fc, hs = hoursAhead(24);
-            const p = G.panel(cv, t, 24, TOP, 1552, 468, tr('Next 24 hours') + '  В·  ' + (st.place || ''), true);
+            const p = G.panel(cv, t, 24, TOP, 1552, 468, tr('Next 24 hours') + '  ·  ' + (st.place || ''), true);
             const ey = p.h - 468;
             // every second hour: time, symbol, temperature, chance of rain
             const cols = hs.filter((h, i) => i % 2 === 0).slice(0, 12), cw = 1504 / 12;
@@ -373,7 +373,7 @@ mgu.run({
 
         function drawDays(cv, t) {
             const fc = st.fc, ds = daysAhead().slice(0, 7);
-            const p = G.panel(cv, t, 24, TOP, 1552, 468, tr('7 days') + '  В·  ' + (st.place || ''), true);
+            const p = G.panel(cv, t, 24, TOP, 1552, 468, tr('7 days') + '  ·  ' + (st.place || ''), true);
             const ey = p.h - 468;
             const all = ds.reduce((a, d) => a.concat([d.temperature_2m_min, d.temperature_2m_max]), []).filter(isNum);
             const lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
@@ -412,7 +412,7 @@ mgu.run({
             else if (page === 0) drawNow(cv, t);
             else if (page === 1) drawHourly(cv, t);
             else drawDays(cv, t);
-            const badges = [demo ? { text: 'DEMO', color: 'warn' } : st.busy ? { text: 'В·В·В·', color: 'dim' } : st.error ? { text: tr('NO INTERNET'), color: 'warn' } : null,
+            const badges = [demo ? { text: 'DEMO', color: 'warn' } : st.busy ? { text: '···', color: 'dim' } : st.error ? { text: tr('NO INTERNET'), color: 'warn' } : null,
                 st.source === 'gps' ? { text: 'GPS', color: 'ok' } : null];
             G.frame(cv, t, PAGES.map(tr), page, badges);
             await ui.image('MAIN_GFX', cv);
@@ -447,8 +447,8 @@ mgu.run({
                 if (c) {
                     const g = cache.geo(c);
                     if (g) { cityName = c; cityPos = g; update('setting'); }
-                    else resolveCity(c, true);      // update() РІС‹Р·РѕРІРµС‚СЃСЏ, РєРѕРіРґР° РїСЂРёРґСѓС‚ РєРѕРѕСЂРґРёРЅР°С‚С‹
-                } else update('setting');           // СЃРЅРѕРІР° GPS
+                    else resolveCity(c, true);      // update() вызовется, когда придут координаты
+                } else update('setting');           // снова GPS
             }
             lastSig = ''; redraw();
         });
@@ -507,7 +507,7 @@ mgu.run({
             }, (e) => log.warn('widget layouts: ' + e));
         }, 90000);
         function bigLines() {
-            return { title: (st.place || sourceText()) + (st.error ? '  В·  ' + tr('no internet') : '') };
+            return { title: (st.place || sourceText()) + (st.error ? '  ·  ' + tr('no internet') : '') };
         }
         function smallLines() {
             if (!st.fc) return { title: tr('Weather'), line1: tr('No forecast yet'), line2: tr('Waiting for internet...') };
@@ -516,8 +516,8 @@ mgu.run({
             const dc = (v) => (isNum(v) ? Math.round(v) + ' C' : '--');
             return {
                 title: dc(c.temperature_2m) + '  ' + T.weather(lang(), c.weather_code),
-                line1: tr('max') + ' ' + dc(today.temperature_2m_max) + '  ' + tr('min') + ' ' + dc(today.temperature_2m_min) + '  В·  ' + tr('Feels like') + ' ' + dc(c.apparent_temperature),
-                line2: (st.place || sourceText()) + '  В·  ' + (st.error ? tr('no internet') : ageText()),
+                line1: tr('max') + ' ' + dc(today.temperature_2m_max) + '  ' + tr('min') + ' ' + dc(today.temperature_2m_min) + '  ·  ' + tr('Feels like') + ' ' + dc(c.apparent_temperature),
+                line2: (st.place || sourceText()) + '  ·  ' + (st.error ? tr('no internet') : ageText()),
             };
         }
         /*
@@ -539,7 +539,7 @@ mgu.run({
             const my = y0 + 44;
             icons.draw(cv, c.weather_code, c.is_day, x0 + 38, my - 10, 76);
             const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', x0 + 82, my + 16, 66, WC.text, { font: 'num', literal: true });
-            cv.text('В°', x0 + 84 + tw, my - 18, 26, WC.text, LB);
+            cv.text('°', x0 + 84 + tw, my - 18, 26, WC.text, LB);
             const rx = x0 + 106 + tw;
             cv.text(fit(cv, T.weather(lang(), c.weather_code), x1 - rx, 18, LB), rx, my - 14, 18, WC.text, LB);
             cv.text(tr('max') + ' ' + deg(today.temperature_2m_max) + '  ' + tr('min') + ' ' + deg(today.temperature_2m_min), rx, my + 8, 15, WC.soft, LB);
