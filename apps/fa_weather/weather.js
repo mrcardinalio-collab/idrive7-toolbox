@@ -98,6 +98,22 @@ function placeName(lat, lon, lang) {
     });
 }
 
+/** Coordinates of a city by its name (Open-Meteo geocoding); null if not found.
+ *  A match in Russia is preferred over the same-named places elsewhere. */
+function geocode(name, lang) {
+    const url = 'https://geocoding-api.open-meteo.com/v1/search?count=10&language=' +
+        (lang === 'en' ? 'en' : 'ru') + '&format=json&name=' + encodeURIComponent(name);
+    return getJson(url).then((j) => {
+        const rs = (j && j.results) || [];
+        const ru = rs.filter((r) => r.country_code === 'RU');
+        const pool = ru.length ? ru : rs;
+        const q = String(name).toLowerCase();
+        const exact = pool.filter((r) => (r.name || '').toLowerCase() === q);
+        const r = exact[0] || pool[0];
+        return r ? { lat: r.latitude, lon: r.longitude, name: r.name } : null;
+    });
+}
+
 /** Distance in km between two positions (haversine). */
 function km(a, b) {
     if (!a || !b) return Infinity;
@@ -113,6 +129,7 @@ class Cache {
         this.dir = dataDir; this.log = log;
         this.forecast = this._read('forecast.json');
         this.places = this._read('places.json') || [];
+        this.geos = this._read('geos.json') || {};
     }
     _read(f) { try { return JSON.parse(fs.readFileSync(path.join(this.dir, f), 'utf8')); } catch (e) { return null; } }
     _write(f, v) {
@@ -127,6 +144,9 @@ class Cache {
             .concat(this.places.filter((x) => !(x.lang === lang && km(x, pos) < 2))).slice(0, 40);
         this._write('places.json', this.places);
     }
+    /** Coordinates of a city looked up by name, saved between starts. */
+    geo(name) { return this.geos[name] || null; }
+    addGeo(name, g) { this.geos[name] = g; this._write('geos.json', this.geos); }
 }
 
-module.exports = { fetchForecast, placeName, parse, forecastUrl, km, Cache, getJson };
+module.exports = { fetchForecast, placeName, geocode, parse, forecastUrl, km, Cache, getJson };
