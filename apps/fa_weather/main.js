@@ -23,7 +23,6 @@ const icons = require('./icons');
 const W8 = require('./weather');
 const { Gps } = require('./gps');
 const sample = require('./sample');
-const cities = require('./cities');   // города для ручного выбора: округ -> регион -> город
 
 const W = 1600, H = 520, TOP = 44;
 const PAGES = ['Now', 'Hourly', '7 days'];
@@ -93,20 +92,17 @@ mgu.run({
             }
             const f = gps.fix();
             if (f) return { lat: f.lat, lon: f.lon, source: gps.live() ? 'gps' : 'saved' };
-                        const fb = settings.get('fallback');
+            const fb = settings.get('fallback');
             if (CITIES[fb]) { const c = CITIES[fb]; return { lat: c[1], lon: c[2], source: 'city', name: c[0] }; }
             const gf = cache.geo(String(fb || '').replace(/\s*\([^)]*\)\s*$/, ''));
             if (gf) return { lat: gf.lat, lon: gf.lon, source: 'city', name: gf.found || fb, custom: true };
             const c = CITIES.bucuresti;
             return { lat: c[1], lon: c[2], source: 'city', name: c[0] };
-
         }
 
-        /* ---------- city picker ---------- */
-        // Ручной выбор города: три списка (округ -> регион -> город). Листает кнопка «Следующая страница»,
-        // выбирает «Обновить», кнопка «Настройки» открывает и закрывает список. Координаты выбранного города
-        // приложение спрашивает у геокодера Open-Meteo по названию (weather.js, geocode) и запоминает в кэше.
-        let picker = null;              // null | { level: 'district' | 'region' | 'city', district?, region?, sel }
+        /* ---------- геокодер городов ---------- */
+        // Координаты для любого города из настроек: кэш, иначе запрос к геокодеру Open-Meteo
+        // по названию (weather.js, geocode); ответ запоминается.
         let cityName = null, cityPos = null;
         let resolving = null, geoNext = 0;
 
@@ -126,64 +122,7 @@ mgu.run({
             }, (e) => { resolving = null; log.warn('geocode: ' + e.message); });
         }
 
-        const backLabel = () => (lang() === 'ru' ? '← Назад' : '← Back');
-
-        function pickerList() {
-            const q = [];
-            if (picker.level === 'district') {
-                q.push({ label: lang() === 'ru' ? 'GPS автомобиля' : 'Car GPS',
-                    act: () => { settings.set('location', 'gps'); picker = null; render().catch(() => {}); } });
-                Object.keys(cities).forEach((d) => q.push({ label: d,
-                    act: () => { picker = { level: 'region', district: d, sel: 0 }; render().catch(() => {}); } }));
-                return q;
-            }
-            if (picker.level === 'region') {
-                q.push({ label: backLabel(), act: () => { picker = { level: 'district', sel: 0 }; render().catch(() => {}); } });
-                Object.entries(cities[picker.district] || {}).forEach(([r, v]) => q.push(typeof v === 'string'
-                    ? { label: v, act: () => pickCity(v) }
-                    : { label: r, act: () => { picker = { level: 'city', district: picker.district, region: r, sel: 0 }; render().catch(() => {}); } }));
-                return q;
-            }
-            q.push({ label: backLabel(), act: () => { picker = { level: 'region', district: picker.district, sel: 0 }; render().catch(() => {}); } });
-            Object.values((cities[picker.district] || {})[picker.region] || {}).forEach((n) => q.push({ label: n, act: () => pickCity(n) }));
-            return q;
-        }
-
-        function pickCity(name) {
-            settings.set('location', name);
-            picker = null;
-            render().catch(() => {});
-        }
-
-        function pickerMove(d) {
-            const list = pickerList();
-            picker.sel = (picker.sel + d + list.length) % Math.max(1, list.length);
-            render().catch(() => {});
-        }
-
-        function pickerSelect() {
-            const it = pickerList()[picker.sel];
-            if (it && it.act) it.act();
-        }
-
-        const PICKER_ROWS = 10, PICKER_H = 36;
-        function drawPicker(cv, t) {
-            const list = pickerList();
-            picker.sel = Math.min(picker.sel, Math.max(0, list.length - 1));
-            const titles = { district: lang() === 'ru' ? 'Выбор города' : 'Choose a city', region: picker.district, city: picker.region };
-            G.panel(cv, t, 24, TOP, 1552, 468, titles[picker.level], true);
-            const start = Math.max(0, Math.min(picker.sel - 5, list.length - PICKER_ROWS));
-            list.slice(start, start + PICKER_ROWS).forEach((it, i) => {
-                const y = 128 + i * PICKER_H, cur = start + i === picker.sel;
-                if (cur) cv.fillRect(40, y - 26, 1520, PICKER_H - 6, withAlpha(t.text, 0.12));
-                cv.text(fit(cv, it.label, 1460, 26, LB), 64, y, 26, cur ? t.text : t.dim, LB);
-            });
-            cv.text(lang() === 'ru' ? 'Следующая страница — ниже   ·   Обновить — выбрать   ·   Настройки — назад'
-                                    : 'Next page — down   ·   Refresh — select   ·   Settings — back',
-                800, 478, 18, t.dim, Object.assign({ align: 'center' }, L));
-        }
-
-            // город, выбранный раньше через пикер (старый ключ 'city'): переносим в 'location'
+        // город, выбранный раньше (старый ключ 'city'): переносим в 'location'
         const legacyCity = settings.get('city');
         if (legacyCity) { settings.set('location', legacyCity); settings.set('city', ''); }
         const savedCity = settings.get('location');
@@ -418,8 +357,7 @@ mgu.run({
         async function render() {
             const t = ctx.theme();
             const cv = ctx.canvas(W, H).clear(t.bg);
-            if (picker) drawPicker(cv, t);
-            else if (!st.fc) noData(cv, t);
+            if (!st.fc) noData(cv, t);
             else if (page === 0) drawNow(cv, t);
             else if (page === 1) drawHourly(cv, t);
             else drawDays(cv, t);
@@ -442,12 +380,10 @@ mgu.run({
         function labels() {
             ui.text('BTN_REFRESH', tr('Refresh'));
             ui.text('BTN_PAGE', tr('Next page'));
-            ui.text('BTN_SETTINGS', tr('Settings'));
         }
-        ui.onClick('BTN_PAGE', () => { if (picker) return pickerMove(1); page = (page + 1) % PAGES.length; return render(); });
-        ui.onClick('BTN_REFRESH', () => { if (picker) return pickerSelect(); st.nextTry = 0; return update('button'); });
-        ui.onClick('BTN_SETTINGS', () => { picker = picker ? null : { level: 'district', sel: 0 }; return render(); });
-        ctx.onTab((i) => { if (picker) picker = null; page = i; return render(); });
+        ui.onClick('BTN_PAGE', () => { page = (page + 1) % PAGES.length; return render(); });
+        ui.onClick('BTN_REFRESH', () => { st.nextTry = 0; return update('button'); });
+        ctx.onTab((i) => { page = i; return render(); });
         if (ctx.onLayout) ctx.onLayout(redraw);
         settings.onChange((key) => {
             if (key === 'language') { labels(); rename(); }
