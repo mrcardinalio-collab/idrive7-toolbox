@@ -98,7 +98,7 @@ function placeName(lat, lon, lang) {
     });
 }
 
-/** Р“РѕСЂРѕРґ РїРѕ РЅР°Р·РІР°РЅРёСЋ -> РєРѕРѕСЂРґРёРЅР°С‚С‹ (Open-Meteo geocoding); prefers matches in the app's language. */
+/** Город по названию -> координаты (Open-Meteo geocoding); prefers matches in the app's language. */
 function geocode(name, lang) {
     const url = 'https://geocoding-api.open-meteo.com/v1/search?count=5&language=' +
         (lang === 'en' ? 'en' : lang === 'ru' ? 'ru' : 'ro') + '&name=' + encodeURIComponent(String(name || ''));
