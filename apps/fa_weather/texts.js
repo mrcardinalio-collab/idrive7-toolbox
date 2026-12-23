@@ -1,6 +1,6 @@
 'use strict';
 /**
- * texts.js - the app's words in Romanian and English, switched at run time by the "language" setting.
+ * texts.js - the app's words in Romanian, English and Russian, switched at run time by the "language" setting.
  *
  *   const T = require('./texts');
  *   T.tr('ro', 'Feels like')           -> 'Se simte ca'
@@ -58,63 +58,116 @@ const RO = {
     'Demo data': 'Date demo',
 };
 
+// РУССКИЙ (added)
+const RU = {
+        "Now": "Сейчас",
+        "Hourly": "По часам",
+        "7 days": "7 дней",
+        "Feels like": "Ощущается как",
+        "Humidity": "Влажность",
+        "Wind": "Ветер",
+        "Gusts": "Порывы",
+        "Precipitation": "Осадки",
+        "Pressure": "Давление",
+        "UV index": "УФ-индекс",
+        "Sunrise": "Восход",
+        "Sunset": "Закат",
+        "Cloud cover": "Облачность",
+        "Today": "Сегодня",
+        "Tomorrow": "Завтра",
+        "Updated": "Обновлено",
+        "Updating...": "Обновление...",
+        "Waiting for internet...": "Ждём интернет...",
+        "No internet: showing the last forecast": "Нет интернета: показан последний прогноз",
+        "No internet yet": "Интернета пока нет",
+        "No forecast yet": "Прогноза пока нет",
+        "Install mgu-uplink and connect the car to the internet": "Установите mgu-uplink и подключите машину к интернету",
+        "Car GPS": "GPS машины",
+        "NO INTERNET": "НЕТ ИНТЕРНЕТА",
+        "Weather": "Погода",
+        "no internet": "нет интернета",
+        "Last GPS position": "Последняя позиция GPS",
+        "Fixed city": "Выбранный город",
+        "Searching for GPS...": "Ищем GPS...",
+        "no GPS fix, using": "нет GPS, беру",
+        "Refresh": "Обновить",
+        "Next page": "Следующая страница",
+        "Settings": "Настройки",
+        "Temperature": "Температура",
+        "Chance of rain": "Вероятность дождя",
+        "Next 24 hours": "Ближайшие 24 часа",
+        "min": "мин",
+        "max": "макс",
+        "Outside (car)": "Снаружи (машина)",
+        "Data: Open-Meteo.com (CC BY 4.0)": "Данные: Open-Meteo.com (CC BY 4.0)",
+        "Place names: OpenStreetMap": "Названия мест: OpenStreetMap",
+        "ago": "назад",
+        "just now": "только что",
+        "Demo data": "Демо-данные"
+    };
+
 // WMO weather interpretation codes (Open-Meteo "weather_code")
 const WMO = {
-    0: ['Clear sky', 'Senin'],
-    1: ['Mainly clear', 'Predominant senin'],
-    2: ['Partly cloudy', 'Parțial înnorat'],
-    3: ['Overcast', 'Înnorat'],
-    45: ['Fog', 'Ceață'],
-    48: ['Freezing fog', 'Ceață cu chiciură'],
-    51: ['Light drizzle', 'Burniță slabă'],
-    53: ['Drizzle', 'Burniță'],
-    55: ['Heavy drizzle', 'Burniță densă'],
-    56: ['Freezing drizzle', 'Burniță care îngheață'],
-    57: ['Freezing drizzle', 'Burniță care îngheață'],
-    61: ['Light rain', 'Ploaie slabă'],
-    63: ['Rain', 'Ploaie'],
-    65: ['Heavy rain', 'Ploaie puternică'],
-    66: ['Freezing rain', 'Ploaie care îngheață'],
-    67: ['Freezing rain', 'Ploaie care îngheață'],
-    71: ['Light snow', 'Ninsoare slabă'],
-    73: ['Snow', 'Ninsoare'],
-    75: ['Heavy snow', 'Ninsoare abundentă'],
-    77: ['Snow grains', 'Grăunțe de zăpadă'],
-    80: ['Light showers', 'Averse slabe'],
-    81: ['Showers', 'Averse'],
-    82: ['Violent showers', 'Averse violente'],
-    85: ['Snow showers', 'Averse de ninsoare'],
-    86: ['Heavy snow showers', 'Averse puternice de ninsoare'],
-    95: ['Thunderstorm', 'Furtună'],
-    96: ['Thunderstorm, hail', 'Furtună cu grindină'],
-    99: ['Thunderstorm, hail', 'Furtună cu grindină'],
+    0: ['Clear sky', 'Senin', 'Ясно'],
+    1: ['Mainly clear', 'Predominant senin', 'В основном ясно'],
+    2: ['Partly cloudy', 'Parțial înnorat', 'Переменная облачность'],
+    3: ['Overcast', 'Înnorat', 'Пасмурно'],
+    45: ['Fog', 'Ceață', 'Туман'],
+    48: ['Freezing fog', 'Ceață cu chiciură', 'Туман с изморозью'],
+    51: ['Light drizzle', 'Burniță slabă', 'Морось слабая'],
+    53: ['Drizzle', 'Burniță', 'Морось'],
+    55: ['Heavy drizzle', 'Burniță densă', 'Морось сильная'],
+    56: ['Freezing drizzle', 'Burniță care îngheață', 'Ледяная морось'],
+    57: ['Freezing drizzle', 'Burniță care îngheață', 'Ледяная морось'],
+    61: ['Light rain', 'Ploaie slabă', 'Слабый дождь'],
+    63: ['Rain', 'Ploaie', 'Дождь'],
+    65: ['Heavy rain', 'Ploaie puternică', 'Сильный дождь'],
+    66: ['Freezing rain', 'Ploaie care îngheață', 'Ледяной дождь'],
+    67: ['Freezing rain', 'Ploaie care îngheață', 'Ледяной дождь'],
+    71: ['Light snow', 'Ninsoare slabă', 'Слабый снег'],
+    73: ['Snow', 'Ninsoare', 'Снег'],
+    75: ['Heavy snow', 'Ninsoare abundentă', 'Сильный снег'],
+    77: ['Snow grains', 'Grăunțe de zăpadă', 'Снежные зёрна'],
+    80: ['Light showers', 'Averse slabe', 'Слабые ливни'],
+    81: ['Showers', 'Averse', 'Ливни'],
+    82: ['Violent showers', 'Averse violente', 'Сильные ливни'],
+    85: ['Snow showers', 'Averse de ninsoare', 'Снежные ливни'],
+    86: ['Heavy snow showers', 'Averse puternice de ninsoare', 'Сильные снежные ливни'],
+    95: ['Thunderstorm', 'Furtună', 'Гроза'],
+    96: ['Thunderstorm, hail', 'Furtună cu grindină', 'Гроза с градом'],
+    99: ['Thunderstorm, hail', 'Furtună cu grindină', 'Гроза с градом'],
 };
 
 const DAYS = {
     en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     ro: ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'],
-};
+    ru: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"],
+}
 const DAYS_SHORT = {
     en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     ro: ['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'],
-};
+    ru: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
+}
 const MONTHS_SHORT = {
     en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     ro: ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'],
-};
+    ru: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
+}
 // compass points, from north clockwise
 const COMPASS = {
     en: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
     ro: ['N', 'NE', 'E', 'SE', 'S', 'SV', 'V', 'NV'],
-};
+    ru: ["С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ"],
+}
 
-const lang = (l) => (l === 'en' ? 'en' : 'ro');
+const lang = (l) => (l === 'en' ? 'en' : l === 'ru' ? 'ru' : 'ro');
 
-function tr(l, s) { return lang(l) === 'ro' && Object.prototype.hasOwnProperty.call(RO, s) ? RO[s] : s; }
+function tr(l, s) { const d = lang(l) === 'ru' ? RU : RO;
+    return lang(l) !== 'en' && Object.prototype.hasOwnProperty.call(d, s) ? d[s] : s; }
 function weather(l, code) {
     const w = WMO[code];
-    if (!w) return code == null ? '--' : (lang(l) === 'ro' ? 'Cod ' : 'Code ') + code;
-    return w[lang(l) === 'ro' ? 1 : 0];
+    if (!w) return code == null ? '--' : (lang(l) === 'ru' ? 'Код ' : lang(l) === 'ro' ? 'Cod ' : 'Code ') + code;
+    return w[lang(l) === 'en' ? 0 : lang(l) === 'ru' ? 2 : 1];
 }
 function day(l, i) { return DAYS[lang(l)][i]; }
 function dayShort(l, i) { return DAYS_SHORT[lang(l)][i]; }
