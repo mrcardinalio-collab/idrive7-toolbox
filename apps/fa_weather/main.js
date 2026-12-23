@@ -201,7 +201,7 @@ mgu.run({
             cv.text('°C', 306 + tw, 172 + ey, 40, t.dim, LB);
             cv.text(fit(cv, T.weather(lang(), c.weather_code), 440, 34, LB), 300, 316 + ey, 34, t.text, LB);
             cv.text(tr('Feels like') + ' ' + deg(c.apparent_temperature), 300, 356 + ey, 26, t.dim, L);
-            const hl = 'max ' + deg(today.temperature_2m_max) + '   min ' + deg(today.temperature_2m_min);
+            const hl = tr('max') + ' ' + deg(today.temperature_2m_max) + '   ' + tr('min') + ' ' + deg(today.temperature_2m_min);
             cv.text(hl, 48, 420 + ey * 2, 28, t.text, LB);
             if (st.outsideAt) cv.text(tr('Outside (car)') + ' ' + (Math.round(st.outside * 10) / 10).toFixed(1) + '°', 760, 420 + ey * 2, 24, t.dim, Object.assign({ align: 'right' }, L));
             cv.text(fit(cv, sourceText() + '  ·  ' + statusText(), 712, 20, L), 48, 470 + ey * 2, 20, st.error ? t.warn : t.dim, L);
@@ -411,7 +411,7 @@ mgu.run({
             const dc = (v) => (isNum(v) ? Math.round(v) + ' C' : '--');
             return {
                 title: dc(c.temperature_2m) + '  ' + T.weather(lang(), c.weather_code),
-                line1: 'max ' + dc(today.temperature_2m_max) + '  min ' + dc(today.temperature_2m_min) + '  ·  ' + tr('Feels like') + ' ' + dc(c.apparent_temperature),
+                line1: tr('max') + ' ' + dc(today.temperature_2m_max) + '  ' + tr('min') + ' ' + dc(today.temperature_2m_min) + '  ·  ' + tr('Feels like') + ' ' + dc(c.apparent_temperature),
                 line2: (st.place || sourceText()) + '  ·  ' + (st.error ? tr('no internet') : ageText()),
             };
         }
@@ -437,7 +437,7 @@ mgu.run({
             cv.text('°', x0 + 84 + tw, my - 18, 26, WC.text, LB);
             const rx = x0 + 106 + tw;
             cv.text(fit(cv, T.weather(lang(), c.weather_code), x1 - rx, 18, LB), rx, my - 14, 18, WC.text, LB);
-            cv.text('max ' + deg(today.temperature_2m_max) + '  min ' + deg(today.temperature_2m_min), rx, my + 8, 15, WC.soft, LB);
+            cv.text(tr('max') + ' ' + deg(today.temperature_2m_max) + '  ' + tr('min') + ' ' + deg(today.temperature_2m_min), rx, my + 8, 15, WC.soft, LB);
             cv.text(tr('Feels like') + ' ' + deg(c.apparent_temperature), rx, my + 28, 14, WC.soft, LB);
             // the next hours, every third
             const hs = hoursAhead(13).filter((x, i) => i > 0 && i % 3 === 0).slice(0, 4), cw = iw / 4, by = y1 - 46;
