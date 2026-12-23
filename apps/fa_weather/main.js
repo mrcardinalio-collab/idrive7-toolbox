@@ -11,7 +11,7 @@
  *   Widget   (home screen) place, symbol, temperature, words, high / low, the next hours
  *
  * Where: the car's GPS (navigation.positioning.Positioning, gps.js), else the last position it had, else the city
- * chosen in Settings; or always a fixed city. Romanian or English (Settings, switched at once).
+ * chosen in Settings; or always a fixed city. Romanian, English or Russian (Settings, switched at once).
  * Data: Open-Meteo (CC BY 4.0) and OpenStreetMap Nominatim for the place's name (weather.js), over the internet
  * the MGU Store's mgu-uplink gives the app. Without it the last forecast stays on screen, with its age.
  */
@@ -36,6 +36,10 @@ const CITIES = {
     craiova: ['Craiova', 44.3302, 23.7949], sibiu: ['Sibiu', 45.7983, 24.1256], oradea: ['Oradea', 47.0465, 21.9189],
     galati: ['Galați', 45.4353, 28.0080], ploiesti: ['Ploiești', 44.9462, 26.0365], pitesti: ['Pitești', 44.8565, 24.8692],
     suceava: ['Suceava', 47.6514, 26.2556],
+    // russian cities (added)
+    yalta: ['Ялта', 44.4987, 34.1663], simferopol: ['Симферополь', 44.9521, 34.1029], sevastopol: ['Севастополь', 44.6175, 33.5257],
+    alushta: ['Алушта', 44.6791, 34.4106], sudak: ['Судак', 44.8468, 34.9747], feodosia: ['Феодосия', 45.0280, 35.3817],
+    evpatoria: ['Евпатория', 45.1902, 33.3625], kerch: ['Керчь', 45.3560, 36.4673], bakhchisaray: ['Бахчисарай', 44.7513, 33.8598],
 };
 
 const isNum = (v) => typeof v === 'number' && isFinite(v);
@@ -56,7 +60,7 @@ function fit(cv, str, maxW, size, opts) {
 mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
-        const lang = () => (settings.get('language') === 'en' ? 'en' : 'ro');
+        const lang = () => (settings.get('language') === 'en' ? 'en' : settings.get('language') === 'ru' ? 'ru' : 'ro');
         const tr = (s) => T.tr(lang(), s);
         const cache = new W8.Cache(ctx.dataDir, log);
         const gps = new Gps(ctx.signals, log, ctx.dataDir);
@@ -161,8 +165,9 @@ mgu.run({
             if (!st.fc) return '';
             const m = Math.round((Date.now() - st.fc.at) / 60e3);
             if (m < 1) return tr('just now');
-            const v = m < 60 ? m + ' min' : m < 48 * 60 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + (lang() === 'ro' ? ' zile' : ' days');
-            return lang() === 'ro' ? 'acum ' + v : v + ' ' + tr('ago');
+            const l = lang();
+            const v = m < 60 ? m + (l === 'ru' ? ' мин' : ' min') : m < 48 * 60 ? Math.round(m / 60) + (l === 'ru' ? ' ч' : ' h') : Math.round(m / 1440) + (l === 'ro' ? ' zile' : l === 'ru' ? ' дней' : ' days');
+            return l === 'ro' ? 'acum ' + v : v + ' ' + tr('ago');
         }
         function sourceText() {
             const s = st.source;
