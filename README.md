@@ -1,14 +1,14 @@
 # Toolbox - News and Weather (more to come)
 
-[Română](#toolbox---news-and-weather-more-to-come) · [English](#english)
+[Русский](#toolbox---news-and-weather-more-to-come) · [English](#english)
 
-Aplicații pentru head unit-ul BMW iDrive 7 (MGU), instalate din [MGU Store](https://github.com/robertnisipeanu/mgu-store), fiecare cu widget pe ecranul principal:
+Локализация приложений для головного устройства BMW iDrive 7 (MGU), установленные из [MGU Store] (https://github.com/robertnisipeanu/mgu-store), каждый с виджетом на главном экране:
 
-- **Vremea**: prognoza meteo pentru locul unde se află mașina (GPS).
-- **Știri**: ultimele știri din presa românească și internațională (RSS).
-- **Coding**: ce versiuni și ce coding are fiecare modul al mașinii, ca backup cu dată. **Doar citire.**
-- **Confort**: scaunele din față din ecranul iDrive, cu butoane mari: reglaj, 3 memorii pe scaun, încălzire și încălzire automată când e frig.
-- **Cluster functions** (de la TheoneLT83, nemodificat): harta CarPlay / Android Auto pe tot bordul, cu viteza reală și pagini schimbate cu butonul BC. Vezi [`cluster/`](cluster).
+- **Погода**: прогноз погоды для того, где находится автомобиль (GPS) (Локализовано).
+- **Новости**: последние новости пока в основном румынской и международной прессы (RSS).
+- **Кодирование**: какие версии и какое кодирование имеет каждый модуль машины в качестве резервной копии с датой. **Только для чтения.**
+- **Комфорт**: передние сиденья на экране iDrive с большими кнопками: регулировка, 3 Памяти на сиденье, отопление и автоматическое отопление в холодную погоду.
+- **Cluster functions** (от TheoneLT83, без изменений): карта CarPlay / Android Auto по всей плате с фактической скоростью и страницами, измененными с помощью кнопки BC. Посмотреть [`cluster/`](cluster).
 
 | | |
 |---|---|
