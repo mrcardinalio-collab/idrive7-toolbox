@@ -7,7 +7,7 @@ const icons = require('./icons');
 const W8 = require('./weather');
 const { Gps } = require('./gps');
 const sample = require('./sample');
-const cities = require('./cities.json');  // Импортируем файл с городами
+const cities = require('./cities.json');  // Импорт файла с городами
 
 const W = 1600, H = 520, TOP = 44;
 const PAGES = ['Now', 'Hourly', '7 days'];
@@ -16,14 +16,9 @@ const LB = { literal: true, font: 'bold' };
 const RETRY_MS = [60e3, 120e3, 300e3, 600e3];
 const MOVED_KM = 8;
 
-// ... остальной код остается без изменений
-
-const isNum = (v) => typeof v === 'number' && isFinite(v);
-const deg = (v) => (isNum(v) ? Math.round(v) + '°' : '--');
-
-// Новая функциональность для выбора города
 let searchQuery = '';
 
+// Функция фильтрации городов
 function filterCities(query) {
     const lowerQuery = query.toLowerCase();
     return Object.entries(cities).reduce((acc, [region, regions]) => {
@@ -49,6 +44,7 @@ function filterCities(query) {
     }, {});
 }
 
+// Отрисовка меню регионов
 function renderRegionMenu() {
     const filteredCities = filterCities(searchQuery);
     const menuItems = [];
@@ -63,6 +59,7 @@ function renderRegionMenu() {
     ui.setMenuItems(menuItems);
 }
 
+// Формирование списка городов
 function renderRegionItems(regions) {
     const items = [];
     
@@ -86,12 +83,14 @@ function renderRegionItems(regions) {
     return items;
 }
 
+// Сохранение выбранного города
 function selectCity(cityName) {
     settings.set('location', cityName.toLowerCase());
     ui.navigate('MAIN');
     redraw();
 }
 
+// Обработка действий экрана выбора города
 function handleCitySelect(action) {
     switch (action) {
         case 'search_city':
@@ -105,16 +104,19 @@ function handleCitySelect(action) {
     }
 }
 
+// Экран поиска
 function showSearchScreen() {
     ui.navigate('CITY_SELECT');
     ui.setTextInput(searchQuery, handleSearchInput);
 }
 
+// Экран выбора региона
 function showRegionScreen() {
     ui.navigate('CITY_SELECT');
     renderRegionMenu();
 }
 
+// Обработка ввода в поиске
 function handleSearchInput(query) {
     searchQuery = query;
     redraw();
@@ -122,7 +124,5 @@ function handleSearchInput(query) {
 
 mgu.run({
     async start(ctx) {
-        // ... существующий код
-        
-        // Добавляем обработку нового экрана
-        ctx.onNavigate =
+        const { ui, settings, log } = ctx;
+        const lang = () => (settings.get('language') === 'en' ? 'en' : settings.get('language') === 'ru' ? '
