@@ -80,16 +80,17 @@ mgu.run({
         /* ---------- where ---------- */
         /** { lat, lon, source: 'gps' | 'saved' | 'city', name? } for the forecast now. */
         function where() {
-            // город, выбранный в списке (city picker), в приоритете; ниже — встроенный список из настроек и GPS
-            const city = settings.get('city');
-            if (city) {
-                if (cityPos && cityName === city) return { lat: cityPos.lat, lon: cityPos.lon, source: 'city', name: cityName, custom: true };
-                const g = cache.geo(city);
-                if (g) { cityPos = g; cityName = city; return { lat: g.lat, lon: g.lon, source: 'city', name: city, custom: true }; }
-                resolveCity(city);          // координаты запрашиваются; до ответа — GPS / запасной город
-            }
+            // выбранное «Местоположение»: 'gps' — за машиной, иначе встроенный город или любой город из списка настроек
             const mode = settings.get('location') || 'gps';
-            if (mode !== 'gps' && CITIES[mode]) { const c = CITIES[mode]; return { lat: c[1], lon: c[2], source: 'city', name: c[0] }; }
+            if (mode !== 'gps') {
+                if (CITIES[mode]) { const c = CITIES[mode]; return { lat: c[1], lon: c[2], source: 'city', name: c[0] }; }
+                // город из пикера или нативных настроек: координаты из кэша, иначе геокодер в фоне
+                const want = mode.replace(/\s*\([^)]*\)\s*$/, '');   // «Город (Регион)» — регион только для показа
+                if (cityPos && cityName === want) return { lat: cityPos.lat, lon: cityPos.lon, source: 'city', name: want, custom: true };
+                const g = cache.geo(want);
+                if (g) { cityPos = g; cityName = want; return { lat: g.lat, lon: g.lon, source: 'city', name: g.found || want, custom: true }; }
+                resolveCity(want);          // координаты запрашиваются; до ответа — GPS / запасной город
+            }
             const f = gps.fix();
             if (f) return { lat: f.lat, lon: f.lon, source: gps.live() ? 'gps' : 'saved' };
             const c = CITIES[settings.get('fallback')] || CITIES.bucuresti;
@@ -113,7 +114,7 @@ mgu.run({
                 resolving = null;
                 if (!r) { log.warn('city not found: ' + name); return; }
                 cache.addGeo(name, { lat: r.lat, lon: r.lon, found: r.name || name });
-                if (name === settings.get('city')) {
+                if (name === (settings.get('location') || '').replace(/\s*\([^)]*\)\s*$/, '')) {
                     cityName = name; cityPos = cache.geo(name);
                     st.nextTry = 0; update('city');
                 }
@@ -126,7 +127,7 @@ mgu.run({
             const q = [];
             if (picker.level === 'district') {
                 q.push({ label: lang() === 'ru' ? 'GPS автомобиля' : 'Car GPS',
-                    act: () => { settings.set('city', ''); picker = null; render().catch(() => {}); } });
+                    act: () => { settings.set('location', 'gps'); picker = null; render().catch(() => {}); } });
                 Object.keys(cities).forEach((d) => q.push({ label: d,
                     act: () => { picker = { level: 'region', district: d, sel: 0 }; render().catch(() => {}); } }));
                 return q;
@@ -144,7 +145,7 @@ mgu.run({
         }
 
         function pickCity(name) {
-            settings.set('city', name);
+            settings.set('location', name);
             picker = null;
             render().catch(() => {});
         }
@@ -177,9 +178,14 @@ mgu.run({
                 800, 478, 18, t.dim, Object.assign({ align: 'center' }, L));
         }
 
-            // город, выбранный раньше: координаты из кэша, иначе запрос в фоне
-        const savedCity = settings.get('city');
-        if (savedCity) { const g0 = cache.geo(savedCity); if (g0) { cityName = savedCity; cityPos = g0; } else resolveCity(savedCity); }
+            // город, выбранный раньше через пикер (старый ключ 'city'): переносим в 'location'
+        const legacyCity = settings.get('city');
+        if (legacyCity) { settings.set('location', legacyCity); settings.set('city', ''); }
+        const savedCity = settings.get('location');
+        if (savedCity && savedCity !== 'gps' && !CITIES[savedCity]) {
+            const w0 = savedCity.replace(/\s*\([^)]*\)\s*$/, '');
+            const g0 = cache.geo(w0); if (g0) { cityName = w0; cityPos = g0; } else resolveCity(w0);
+        }
 
         /* ---------- updates ---------- */
         const intervalMs = () => (Number(settings.get('refresh')) || 30) * 60e3;
@@ -441,15 +447,6 @@ mgu.run({
         settings.onChange((key) => {
             if (key === 'language') { labels(); rename(); }
             if (key === 'location' || key === 'fallback') { st.nextTry = 0; update('setting'); }
-            if (key === 'city') {
-                st.nextTry = 0;
-                const c = settings.get('city');
-                if (c) {
-                    const g = cache.geo(c);
-                    if (g) { cityName = c; cityPos = g; update('setting'); }
-                    else resolveCity(c, true);      // update() вызовется, когда придут координаты
-                } else update('setting');           // снова GPS
-            }
             lastSig = ''; redraw();
         });
         labels();
