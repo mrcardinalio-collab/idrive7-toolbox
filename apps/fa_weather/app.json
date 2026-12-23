@@ -1,8 +1,8 @@
 {
   "id": "fa_weather",
   "title": "Погода",
-  "description": "The weather where the car is: now, the next 24 hours and 7 days, and a home-screen widget. Position from the car's GPS (or a city of your choice), forecast from Open-Meteo over the MGU Store's internet uplink. Romanian, English or Russian.",
-  "version": "1.2.0",
+  "description": "Погода в том месте, где находится автомобиль: сейчас, на ближайшие 24 часа и 7 дней, а также виджет на главном экране. Местоположение с помощью GPS-навигатора автомобиля (или города по вашему выбору), прогноз с Open-Meteo по восходящей линии интернет-магазина MGU. Румынский, английский или русский.",
+  "version": "1.2.1",
   "vendor": "custom",
   "loggingId": "OAFW",
   "iconGlyph": "sun",
