@@ -22,13 +22,13 @@
 | ![Coding: module](docs/screenshots/coding-module.png) | ![Coding: backup-uri](docs/screenshots/coding-backup.png) |
 | ![Confort: șofer](docs/screenshots/confort-sofer.png) | ![Confort: pasager](docs/screenshots/confort-pasager.png) |
 
-Capturile sunt făcute pe PC, cu date demo.
+Снимки сделаны на ПК с демонстрационными данными.
 
-## Vremea
+## Погода от MedVed
 
-### Ce face
+### Что умеет это приложение
 
-| Pagină | Conținut |
+| Страница | Содержание |
 |---|---|
 | **Acum** | simbol, temperatură, „se simte ca”, max/min azi, umiditate, vânt și rafale, precipitații, presiune, nori, indice UV, șanse de ploaie, răsărit și apus, plus temperatura exterioară citită de la mașină |
 | **Pe ore** | următoarele 24 de ore: la fiecare 2 ore simbol, temperatură și șanse de ploaie, apoi graficul orar al temperaturii peste barele cu șanse de ploaie |
