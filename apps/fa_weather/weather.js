@@ -98,18 +98,12 @@ function placeName(lat, lon, lang) {
     });
 }
 
-/** Coordinates of a city by its name (Open-Meteo geocoding); null if not found.
- *  A match in Russia is preferred over the same-named places elsewhere. */
+/** Р“РѕСЂРѕРґ РїРѕ РЅР°Р·РІР°РЅРёСЋ -> РєРѕРѕСЂРґРёРЅР°С‚С‹ (Open-Meteo geocoding); prefers matches in the app's language. */
 function geocode(name, lang) {
-    const url = 'https://geocoding-api.open-meteo.com/v1/search?count=10&language=' +
-        (lang === 'en' ? 'en' : 'ru') + '&format=json&name=' + encodeURIComponent(name);
+    const url = 'https://geocoding-api.open-meteo.com/v1/search?count=5&language=' +
+        (lang === 'en' ? 'en' : lang === 'ru' ? 'ru' : 'ro') + '&name=' + encodeURIComponent(String(name || ''));
     return getJson(url).then((j) => {
-        const rs = (j && j.results) || [];
-        const ru = rs.filter((r) => r.country_code === 'RU');
-        const pool = ru.length ? ru : rs;
-        const q = String(name).toLowerCase();
-        const exact = pool.filter((r) => (r.name || '').toLowerCase() === q);
-        const r = exact[0] || pool[0];
+        const r = (j && j.results && j.results[0]) || null;
         return r ? { lat: r.latitude, lon: r.longitude, name: r.name } : null;
     });
 }
@@ -144,9 +138,12 @@ class Cache {
             .concat(this.places.filter((x) => !(x.lang === lang && km(x, pos) < 2))).slice(0, 40);
         this._write('places.json', this.places);
     }
-    /** Coordinates of a city looked up by name, saved between starts. */
-    geo(name) { return this.geos[name] || null; }
-    addGeo(name, g) { this.geos[name] = g; this._write('geos.json', this.geos); }
+    /** Coordinates of a city picked in the app earlier, or null. */
+    geo(name) { const g = this.geos[String(name || '').toLowerCase()]; return g || null; }
+    addGeo(name, g) {
+        this.geos[String(name || '').toLowerCase()] = { lat: Math.round(g.lat * 1000) / 1000, lon: Math.round(g.lon * 1000) / 1000, found: g.found || null };
+        this._write('geos.json', this.geos);
+    }
 }
 
 module.exports = { fetchForecast, placeName, geocode, parse, forecastUrl, km, Cache, getJson };
