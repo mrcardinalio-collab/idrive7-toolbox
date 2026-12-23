@@ -93,8 +93,13 @@ mgu.run({
             }
             const f = gps.fix();
             if (f) return { lat: f.lat, lon: f.lon, source: gps.live() ? 'gps' : 'saved' };
-            const c = CITIES[settings.get('fallback')] || CITIES.bucuresti;
+                        const fb = settings.get('fallback');
+            if (CITIES[fb]) { const c = CITIES[fb]; return { lat: c[1], lon: c[2], source: 'city', name: c[0] }; }
+            const gf = cache.geo(String(fb || '').replace(/\s*\([^)]*\)\s*$/, ''));
+            if (gf) return { lat: gf.lat, lon: gf.lon, source: 'city', name: gf.found || fb, custom: true };
+            const c = CITIES.bucuresti;
             return { lat: c[1], lon: c[2], source: 'city', name: c[0] };
+
         }
 
         /* ---------- city picker ---------- */
