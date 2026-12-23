@@ -50,7 +50,7 @@
 | Actualizare la / Update every | 15, 30 (implicit) sau 60 min; plus imediat ce mașina s-a deplasat peste 8 km |
 | Temă / Colour theme | M Tricolour, M Red, Ice White, Night Amber |
 
-## Știri
+## Новости
 
 ### Ce face
 
