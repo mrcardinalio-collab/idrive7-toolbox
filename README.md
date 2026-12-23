@@ -1,4 +1,4 @@
-# Toolbox - News and Weather (more to come)
+# Набор инструментов - Новости и погода (подробнее впереди)
 
 [Русский](#toolbox---news-and-weather-more-to-come) · [English](#english)
 
