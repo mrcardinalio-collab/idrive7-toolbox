@@ -35,10 +35,10 @@
 | **7 дней** | Символ (иконка, например, солнце, облако, дождь), максимум/минимум, индикатор интервала на недельной шкале, шансы и количество осадков, максимальный ветер |
 | **Виджет в меню BMW** | место, пиктограмма, температура, описание, макс / мин и следующие часы, 3 в 3 |
 
-- **Locația:** GPS-ul mașinii, citit din interfața SOME/IP `de.bmw.infotainment.navigation.positioning.Positioning` (`currentLocation`, cu `rawPositionData` ca rezervă). Fără fix GPS se folosește ultima poziție salvată, apoi orașul ales în Setări. Poți alege și un oraș fix.
-- **Datele** vin de la [Open-Meteo](https://open-meteo.com) (gratuit, fără cont și fără cheie, CC BY 4.0), iar numele localității de la [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org).
-- **Limba** e română sau engleză și se schimbă din Setări pe loc, inclusiv butoanele.
-- **Fără internet** rămâne afișată ultima prognoză, cu vechimea ei, iar aplicația reîncearcă după 1, 2, 5, apoi la fiecare 10 minute.
+- **Местоположение:** автомобильный GPS, считывается из интерфейса SOME / IP `de.bmw.infotainment.navigation.positioning.Positioning` (`currentLocation`, из `rawPositionData` в качестве резервной копии). Без fix GPS используется последняя сохраненная позиция, затем выбранный город в настройках. Вы также можете выбрать фиксированный город.
+- **Погодные данные** берутся из [Open-Meteo](https://open-meteo.com) (бесплатно, без учетной записи и без ключа, CC BY 4.0), а название населенного пункта из [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org).
+- **Язык** в оригинале он румынский или английский, но nen как раз и заключается наша главная цель переделки, теперь он еще и русский, и меняется из настроек на месте, включая перевод кнопок.
+- **Без интернета** остается последний прогноз с момента последнего выхода в сеть, и приложение перезагружается через 1, 2, 5, а затем каждые 10 минут.
 
 ### Setări
 
