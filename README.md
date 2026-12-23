@@ -30,7 +30,7 @@
 
 | Страница | Содержание |
 |---|---|
-| **Acum** | simbol, temperatură, „se simte ca”, max/min azi, umiditate, vânt și rafale, precipitații, presiune, nori, indice UV, șanse de ploaie, răsărit și apus, plus temperatura exterioară citită de la mașină |
+| **Сейчас** | погодный символ (иконка, например, солнце, облако, дождь); температура; «ощущается как» (температура с учётом влажности и ветра); максимальная/минимальная температура сегодня; влажность; ветер и порывы ветра; осадки; атмосферное давление; облачность (или «облака»); УФ‑индекс; вероятность дождя; восход и закат; плюс температура снаружи, считанная с датчика автомобиля. |
 | **Pe ore** | următoarele 24 de ore: la fiecare 2 ore simbol, temperatură și șanse de ploaie, apoi graficul orar al temperaturii peste barele cu șanse de ploaie |
 | **7 zile** | simbol, max/min, un indicator de interval pe scara săptămânii, șanse și cantitate de ploaie, vântul maxim |
 | **Widget** | locul, simbolul, temperatura, descrierea, max/min și următoarele ore, din 3 în 3 |
