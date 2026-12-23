@@ -91,7 +91,7 @@ function fetchForecast(lat, lon) {
 /** The town (or village, municipality) at a position, in the app's language; null if none. */
 function placeName(lat, lon, lang) {
     const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&addressdetails=1&lat=' +
-        lat.toFixed(3) + '&lon=' + lon.toFixed(3) + '&accept-language=' + (lang === 'en' ? 'en' : 'ro');
+        lat.toFixed(3) + '&lon=' + lon.toFixed(3) + '&accept-language=' + (lang === 'en' ? 'en' : lang === 'ru' ? 'ru' : 'ro');
     return getJson(url).then((j) => {
         const a = (j && j.address) || {};
         return a.city || a.town || a.village || a.municipality || a.suburb || a.county || (j && j.name) || null;
