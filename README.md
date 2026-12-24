@@ -361,6 +361,7 @@ On a PC the apps show demo data. With `WEATHER_LIVE=1` / `NEWS_LIVE=1` they try 
 - The widget's cells (the Drive Recorder layout) are the ones eDrive uses; on other models the picture may be cropped differently.
 - The small (1×) widget doesn't show the picture; that is a limit of BMW's layout.
 - The widget's picture is rendered at 3× (1152×768 px): measured on a car, the HMI shows the Drive Recorder picture about 3 times the logical size, and at 2× it upscaled it visibly soft. If your panel shows it sharper or duller, the factor is `startWidget.scale` in `apps/fa_weather/app.json`.
+- The big widget's texts (the place, the condition, max/min/feels-like) go into the layout's own text cells (Title, TextRecordings, TextCam) and are drawn by the HMI in BMW's own font, sharp like the home tiles. The picture keeps only the icon, the temperature and the hourly row. On firmwares whose cell font lacks Cyrillic the kit's `widgetText()` (kit/runtime/mgu.js) can strip it back to ASCII with one regex.
 - News: the G4Media, Libertatea and iDevice.ro addresses are the standard `/feed` addresses and have not been checked. A source that doesn't answer is skipped and logged. The summary is the one the site puts in its RSS; for the whole story, use the QR code.
 
 ### Licences and credits
