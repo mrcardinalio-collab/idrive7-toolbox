@@ -9,12 +9,12 @@
  *
  * Works on a Canvas and on a ScaledCanvas (the widget). opts.dim: draw it fainter (past hours).
  */
-const { withAlpha } = require('./kit/canvas');
+const { withAlpha, mix } = require('./kit/canvas');
 
 const C = {
     sun: '#ffc53d', sunRay: '#ffb000', moon: '#e9e4c8',
-    cloud: '#d9e1ea', cloudDark: '#8f9bab', cloudStorm: '#6f7a89',
-    rain: '#4da6ff', snow: '#ffffff', bolt: '#ffd84a', fog: '#b9c3cf', ice: '#9fe3ff',
+    cloud: '#f2f6fa', cloudDark: '#b8c3ce', cloudStorm: '#98a4b2',
+    rain: '#5fb2ff', snow: '#ffffff', bolt: '#ffd84a', fog: '#d9e1e9', ice: '#9fe3ff',
 };
 
 function kind(code, isDay) {
@@ -34,7 +34,12 @@ function kind(code, isDay) {
     return 'cloud';
 }
 
-function a(c, o) { return o && o.dim ? withAlpha(c, 0.45) : c; }
+function a(c, o) {
+    let col = c;
+    if (o && o.lift) col = mix(col, '#ffffff', o.lift);   // lift towards white: the widget's HMI mask dims the picture
+    if (o && o.dim) col = withAlpha(col, 0.45);
+    return col;
+}
 
 function sun(cv, x, y, r, o) {
     for (let i = 0; i < 8; i++) {
