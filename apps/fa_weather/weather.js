@@ -235,6 +235,10 @@ function yaPlace(j) {
 }
 
 /** The town (or village, municipality) at a position, in the app's language; null if none. */
+// OSM and Yandex sometimes return the locality with its type: «город Ялта»,
+// «городской округ Симферополь». The widget title wants only the name.
+const PLACE_TYPE = new RegExp('^(\u0433\u043e\u0440\u043e\u0434\u0441\u043a\u043e\u0439 \u043e\u043a\u0440\u0443\u0433|\u0433\u043e\u0440\u043e\u0434|city|ora\u015f)\\s+', 'i');
+function cleanPlace(n) { return n ? String(n).replace(PLACE_TYPE, '') : n; }
 async function placeName(lat, lon, lang, opts) {
     opts = opts || {};
     if (opts.key) {
@@ -242,14 +246,14 @@ async function placeName(lat, lon, lang, opts) {
             const url = GEO_URL + '?apikey=' + encodeURIComponent(String(opts.key)) +
                 '&geocode=' + lon.toFixed(5) + ',' + lat.toFixed(5) + '&sco=longlat&kind=locality&results=1&format=json&lang=' + (YA_GEO_LANG[lang] || 'ru_RU');
             const j = await getJson(url);
-            return yaPlace(j);
+            return cleanPlace(yaPlace(j));
         } catch (e) { /* fall back to Nominatim below */ }
     }
     const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&addressdetails=1&lat=' +
         lat.toFixed(3) + '&lon=' + lon.toFixed(3) + '&accept-language=' + (lang === 'en' ? 'en' : lang === 'ru' ? 'ru' : 'ro');
     return getJson(url).then((j) => {
         const a = (j && j.address) || {};
-        return a.city || a.town || a.village || a.municipality || a.suburb || a.county || (j && j.name) || null;
+        return cleanPlace(a.city || a.town || a.village || a.municipality || a.suburb || a.county || (j && j.name) || null);
     });
 }
 
