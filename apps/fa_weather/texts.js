@@ -36,7 +36,7 @@ const RO = {
     'Install mgu-uplink and connect the car to the internet': 'Instalează mgu-uplink și conectează mașina la internet',
     'Car GPS': 'GPS mașină',
     'NO INTERNET': 'FĂRĂ INTERNET',
-    'Weather': 'Vremea',
+    'Weather': 'Погода',
     'no internet': 'fără internet',
     'Last GPS position': 'Ultima poziție GPS',
     'Fixed city': 'Oraș fix',
