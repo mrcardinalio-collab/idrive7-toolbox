@@ -45,7 +45,7 @@
     "weather_not_available": "Погода недоступна",
     "location_not_found": "Местоположение не найдено",
     "loading_error": "Ошибка загрузки данных",
-    "Vremea": "Погода от MedVed",
+    "Погода": "Погода от MedVed",
     "Settings": "Настройки",
     "Язык / Limbă / Language": "Язык",
     "Locație / Location": "Местоположение",
@@ -57,18 +57,5 @@
     "M Red": "M Красный",
     "Ice White": "Ледяной белый",
     "Night Amber": "Ночной янтарь",
-    "(default)": "(по умолчанию)",
-    "București": "Бухарест",
-    "Cluj-Napoca": "Клуж-Напока",
-    "Iași": "Яссы",
-    "Timișoara": "Тимишоара",
-    "Constanța": "Констанца",
-    "Brașov": "Брашов",
-    "Craiova": "Крайова",
-    "Sibiu": "Сибиу",
-    "Oradea": "Орадя",
-    "Galați": "Галац",
-    "Ploiești": "Плоешти",
-    "Pitești": "Питешти",
-    "Suceava": "Сучава"
+    "(default)": "(по умолчанию)"
 }
