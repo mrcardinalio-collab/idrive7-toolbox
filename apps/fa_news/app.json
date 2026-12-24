@@ -11,7 +11,7 @@
   ],
   "internet": true,
   "startWidget": {
-    "comment": "Home-screen widget, the layout and cells of BMW's Drive Recorder widget (as Vremea and eDrive): the picture goes into BackgroundImage1.",
+    "comment": "Home-screen widget, the layout and cells of BMW's Drive Recorder widget (as Погода and eDrive): the picture goes into BackgroundImage1.",
     "name": "Stiri",
     "layout": "LT_Table_OnlineApps_DriveRecorderWidget",
     "image": "BackgroundImage1",
