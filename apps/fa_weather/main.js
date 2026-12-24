@@ -576,9 +576,9 @@ mgu.run({
             const t = { title: (st.place || sourceText()) + (st.error ? '  ·  ' + tr('no internet') : '') };
             if (st.fc) {
                 const c = st.fc.current, today = daysAhead()[0] || {};
-                const dc = (v) => (isNum(v) ? Math.round(v) + ' C' : '--');
+                const dc = (v) => (isNum(v) ? Math.round(v) + '°' : '--');
                 t.line1 = T.weather(lang(), c.weather_code);
-                t.line2 = tr('max') + ' ' + dc(today.temperature_2m_max) + '  ' + tr('min') + ' ' + dc(today.temperature_2m_min) + '  ·  ' + tr('Feels like') + ' ' + dc(c.apparent_temperature);
+                t.line2 = tr('max') + ' ' + dc(today.temperature_2m_max) + ' ' + tr('min') + ' ' + dc(today.temperature_2m_min) + ', ' + (lang() === 'en' ? 'Feels' : tr('Feels short')) + ' ' + dc(c.apparent_temperature);
             }
             return t;
         }
@@ -586,7 +586,7 @@ mgu.run({
             if (!st.fc) return { title: tr('Weather'), line1: tr('No forecast yet'), line2: tr('Waiting for internet...') };
             const c = st.fc.current, today = daysAhead()[0] || {};
             // (the text cells show no degree sign)
-            const dc = (v) => (isNum(v) ? Math.round(v) + ' C' : '--');
+            const dc = (v) => (isNum(v) ? Math.round(v) + '°' : '--');
             return {
                 title: dc(c.temperature_2m) + '  ' + T.weather(lang(), c.weather_code),
                 line1: tr('max') + ' ' + dc(today.temperature_2m_max) + '  ' + tr('min') + ' ' + dc(today.temperature_2m_min) + '  ·  ' + tr('Feels like') + ' ' + dc(c.apparent_temperature),
@@ -608,16 +608,14 @@ mgu.run({
                 cv.text(tr('Waiting for internet...'), w / 2, h / 2 + 26, 16, WC.soft, Object.assign({ align: 'center' }, LB));
                 return cv;
             }
-            const c = st.fc.current, today = daysAhead()[0] || {};
-            // (the place is the layout's title, above the picture)
-            const my = y0 + 44;
-            icons.draw(cv, c.weather_code, c.is_day, x0 + 38, my - 10, 76, WIDGET_ICON);
-            const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', x0 + 82, my + 16, 66, WC.text, { font: 'num', literal: true });
-            cv.text('°', x0 + 84 + tw, my - 18, 26, WC.text, LB);
-            const rx = x0 + 106 + tw;
-            cv.text(fit(cv, T.weather(lang(), c.weather_code), x1 - rx, 18, LB), rx, my - 14, 18, WC.text, LB);
-            cv.text(tr('max') + ' ' + deg(today.temperature_2m_max) + '  ' + tr('min') + ' ' + deg(today.temperature_2m_min), rx, my + 8, 15, WC.soft, LB);
-            cv.text(tr('Feels like') + ' ' + deg(c.apparent_temperature), rx, my + 28, 14, WC.soft, LB);
+            const c = st.fc.current;
+            // the texts live in the layout's own cells, drawn by the HMI in BMW's font above the picture:
+            // Title = the place, TextRecordings = the condition, TextCam = max/min/feels-like.
+            // The picture keeps only the icon, the temperature and the hourly row, below the native lines.
+            icons.draw(cv, c.weather_code, c.is_day, x0 + 38, y0 + 24, 76, WIDGET_ICON);
+            const my = y0 + 86;
+            const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', x0 + 82, my, 66, WC.text, { font: 'num', literal: true });
+            cv.text('°', x0 + 84 + tw, my - 34, 26, WC.text, LB);
             // the next hours, every third
             const hs = hoursAhead(13).filter((x, i) => i > 0 && i % 3 === 0).slice(0, 4), cw = iw / 4, by = y1 - 46;
             cv.fillRect(x0, by - 8, iw, 1.5, WC.line);
