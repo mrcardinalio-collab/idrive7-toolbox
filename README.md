@@ -46,7 +46,7 @@
 |---|---|
 | Limbă / Language | Română (implicit), English |
 | Locație / Location | GPS mașină (implicit) sau unul din 13 orașe |
-| Fără GPS: oraș / No GPS: city | orașul folosit până la primul fix GPS (implicit București) |
+| Fără GPS: oraș / No GPS: city | orașul folosit până la primul fix GPS (implicit Ялта) |
 | Actualizare la / Update every | 15, 30 (implicit) sau 60 min; plus imediat ce mașina s-a deplasat peste 8 km |
 | Temă / Colour theme | M Tricolour, M Red, Ice White, Night Amber |
 
@@ -230,7 +230,7 @@ The screenshots above were taken on a PC, with demo data.
 |---|---|
 | Limbă / Language | Română (default), English |
 | Locație / Location | Car GPS (default) or one of 13 cities |
-| Fără GPS: oraș / No GPS: city | the city used until the first GPS fix (default București) |
+| Fără GPS: oraș / No GPS: city | the city used until the first GPS fix (default Yalta) |
 | Actualizare la / Update every | 15, 30 (default) or 60 min; also at once when the car has moved more than 8 km |
 | Temă / Colour theme | M Tricolour, M Red, Ice White, Night Amber |
 
