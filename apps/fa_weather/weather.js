@@ -322,4 +322,4 @@ class Cache {
     }
 }
 
-module.exports = { fetchForecast, placeName, geocode, parse, yaParse, yaCode, forecastUrl, forecastUrlYa, km, Cache, getJson };
+module.exports = { fetchForecast, placeName, geocode, cleanPlace, parse, yaParse, yaCode, forecastUrl, forecastUrlYa, km, Cache, getJson };
