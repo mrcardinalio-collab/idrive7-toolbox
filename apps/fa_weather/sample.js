@@ -6,7 +6,7 @@
 const { parse } = require('./weather');
 
 function forecast() {
-    const now = Math.floor(Date.now() / 1000), offset = 7200;           // Bucharest in winter
+    const now = Math.floor(Date.now() / 1000), offset = 10800;          // Simferopol in winter
     const hour0 = Math.floor((now + offset) / 3600) * 3600 - offset;    // this hour, local
     const day0 = Math.floor((now + offset) / 86400) * 86400 - offset;    // local midnight
     const hourly = { time: [], temperature_2m: [], precipitation_probability: [], precipitation: [], weather_code: [], is_day: [] };
@@ -38,7 +38,7 @@ function forecast() {
         daily.wind_speed_10m_max.push([14, 22, 31, 12, 9, 18, 35][d]);
     }
     return parse({
-        latitude: 44.43, longitude: 26.1, elevation: 79, utc_offset_seconds: offset, timezone: 'Europe/Bucharest',
+        latitude: 44.4987, longitude: 34.1663, elevation: 10, utc_offset_seconds: offset, timezone: 'Europe/Simferopol',
         current: { time: now, temperature_2m: 6.4, relative_humidity_2m: 81, apparent_temperature: 3.2, is_day: 1, precipitation: 0,
             weather_code: 2, cloud_cover: 64, pressure_msl: 1017.3, wind_speed_10m: 13.5, wind_direction_10m: 305, wind_gusts_10m: 27.4 },
         hourly, daily,
