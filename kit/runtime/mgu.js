@@ -557,9 +557,9 @@ function wireSettings(ctx) {
 // widget text cells: ASCII only, as before the Chinese text support. A widget has its own string
 // bundle, without the app's SID_CN_DYNAMIC slots, so non-ASCII text can't go through StringIds there.
 function widgetText(s) {
-    // the layout's text cells: Latin accents are flattened (ș > s, î > i); Cyrillic is kept as it is
-    // (the car's own cell font decides whether it shows; the kit no longer strips it for the Russian build)
-    return String(s).replace(/°/g, '').replace(/[\u00b7\u2022]/g, '-').replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\u2018\u2019]/g, "'")
+    // the layout's text cells: Latin accents are flattened (ș > s, î > i); Cyrillic and the degree
+    // sign are kept as they are (the car's own cell font decides whether it shows them)
+    return String(s).replace(/[\u00b7\u2022]/g, '-').replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\u2018\u2019]/g, "'")
         .replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...')
         .replace(/[^\x20-\x7e\u0400-\u04ff]/g, (ch) => ch.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
         .replace(/[\u0300-\u036f]/g, '');
