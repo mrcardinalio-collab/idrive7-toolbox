@@ -1,7 +1,7 @@
 {
   "name": "idrive7-toolbox",
   "version": "1.0.0",
-  "description": "idrive7-toolbox: Vremea (weather), Știri (news), Coding (read only), Confort (seats) and more for BMW iDrive 7 (MGU)",
+  "description": "idrive7-toolbox: Погода (weather), Știri (news), Coding (read only), Confort (seats) and more for BMW iDrive 7 (MGU)",
   "private": true,
   "type": "commonjs",
   "scripts": {
