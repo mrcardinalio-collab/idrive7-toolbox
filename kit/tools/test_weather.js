@@ -169,6 +169,8 @@ async function requests() {
     ok(/idrive7-weather/.test(seen[0].headers['User-Agent']), 'sends a User-Agent');
     tlsMod.request = reply(200, { address: { town: 'Berceni', county: 'Ilfov' } });
     ok(await W8.placeName(44.31, 26.18, 'ro') === 'Berceni', 'placeName: town');
+    tlsMod.request = reply(200, { address: { city: 'город Ялта' } });
+    ok(await W8.placeName(44.4987, 34.1663, 'ru') === 'Ялта', 'placeName: the city type prefix is dropped');
     ok(/accept-language=ro/.test(seen[1].path) && seen[1].hostname === 'nominatim.openstreetmap.org', 'placeName asks Nominatim in the language');
     tlsMod.request = reply(400, { error: true, reason: 'bad' });
     let err = null; try { await W8.fetchForecast(1, 2); } catch (e) { err = e; }
