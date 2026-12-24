@@ -570,7 +570,17 @@ mgu.run({
             }, (e) => log.warn('widget layouts: ' + e));
         }, 90000);
         function bigLines() {
-            return { title: (st.place || sourceText()) + (st.error ? '  ·  ' + tr('no internet') : '') };
+            // the text goes into the layout's own cells as well: the HMI draws them with BMW's font,
+            // sharp like the home tiles. If the car shows them over the picture, the picture can keep
+            // only the icon and the texts move here for good.
+            const t = { title: (st.place || sourceText()) + (st.error ? '  ·  ' + tr('no internet') : '') };
+            if (st.fc) {
+                const c = st.fc.current, today = daysAhead()[0] || {};
+                const dc = (v) => (isNum(v) ? Math.round(v) + ' C' : '--');
+                t.line1 = T.weather(lang(), c.weather_code);
+                t.line2 = tr('max') + ' ' + dc(today.temperature_2m_max) + '  ' + tr('min') + ' ' + dc(today.temperature_2m_min) + '  ·  ' + tr('Feels like') + ' ' + dc(c.apparent_temperature);
+            }
+            return t;
         }
         function smallLines() {
             if (!st.fc) return { title: tr('Weather'), line1: tr('No forecast yet'), line2: tr('Waiting for internet...') };
