@@ -360,6 +360,7 @@ On a PC the apps show demo data. With `WEATHER_LIVE=1` / `NEWS_LIVE=1` they try 
 - **Not yet tested in a car.** The GPS interface is the one bmw-hud-nav uses on iDrive 7, but the exact shape of the data may vary between firmware versions. The decoder looks for the latitude and longitude anywhere in the structure. If it doesn't work, the app's log (`data/fa_weather.log`) says why, for example `gps currentLocation: ...`.
 - The widget's cells (the Drive Recorder layout) are the ones eDrive uses; on other models the picture may be cropped differently.
 - The small (1×) widget doesn't show the picture; that is a limit of BMW's layout.
+- The widget's picture is rendered at 3× (1152×768 px): measured on a car, the HMI shows the Drive Recorder picture about 3 times the logical size, and at 2× it upscaled it visibly soft. If your panel shows it sharper or duller, the factor is `startWidget.scale` in `apps/fa_weather/app.json`.
 - News: the G4Media, Libertatea and iDevice.ro addresses are the standard `/feed` addresses and have not been checked. A source that doesn't answer is skipped and logged. The summary is the one the site puts in its RSS; for the whole story, use the QR code.
 
 ### Licences and credits
