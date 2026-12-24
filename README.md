@@ -45,7 +45,7 @@
 | Setare | Valori |
 |---|---|
 | Limbă / Language | Română (implicit), English |
-| Locație / Location | GPS mașină (implicit) sau unul din 13 orașe |
+| Locație / Location | GPS mașină (implicit) sau unul din 9 orașe fixe + orice oraș din lista Rusiei |
 | Fără GPS: oraș / No GPS: city | orașul folosit până la primul fix GPS (implicit Ялта) |
 | Actualizare la / Update every | 15, 30 (implicit) sau 60 min; plus imediat ce mașina s-a deplasat peste 8 km |
 | Temă / Colour theme | M Tricolour, M Red, Ice White, Night Amber |
@@ -132,15 +132,15 @@ Nu merge împreună cu Cockpit+: amândouă folosesc `cluster-render` și `waze-
 ## Cerințe
 
 - BMW cu iDrive 7 (MGU, `ID7`) și MGU Store instalat.
-- **`mgu-uplink`** din Store (pentru Vremea și Știri; Coding și Confort nu au nevoie de internet), cu mașina conectată la internet (Wi-Fi, telefon pe USB, stick LTE). Aplicațiile declară `"mguInternet": true`, deci Store-ul îi dă acces prin uplink.
+- **`mgu-uplink`** din Store (pentru Погода și Știri; Coding și Confort nu au nevoie de internet), cu mașina conectată la internet (Wi-Fi, telefon pe USB, stick LTE). Aplicațiile declară `"mguInternet": true`, deci Store-ul îi dă acces prin uplink.
 - Din sursa `cauliflowermossgrape/idrive7-apps`: rendererul `idrive7-renderd` și `mgu-inputgate`. Store-ul le instalează singur ca dependențe, dacă sursa e adăugată.
 
 ## Instalare
 
 1. În mașină: **MGU Store → Settings → Add source** și scrie `profrank0/idrive7-toolbox`.
 2. Alege ramura **main** (sau **Tags**, după ce repo-ul are tag-uri `x.y.z`).
-3. Instalează aplicațiile pe care le vrei (**Vremea**, **Știri**, **Coding**); apar toate din aceeași sursă. Store-ul construiește aplicațiile direct pe head unit (`mgu-repo.json`, `kit/tools/build.py`), cu SDK-ul BMW luat dintr-o aplicație de pe mașină. Repository-ul nu conține cod BMW.
-4. Pentru widget: pe ecranul principal al iDrive, adaugă widget-ul **Vremea** sau **Știri** din lista de widget-uri, la mărimea mare.
+3. Instalează aplicațiile pe care le vrei (**Погода**, **Știri**, **Coding**); apar toate din aceeași sursă. Store-ul construiește aplicațiile direct pe head unit (`mgu-repo.json`, `kit/tools/build.py`), cu SDK-ul BMW luat dintr-o aplicație de pe mașină. Repository-ul nu conține cod BMW.
+4. Pentru widget: pe ecranul principal al iDrive, adaugă widget-ul **Погода** sau **Știri** din lista de widget-uri, la mărimea mare.
 
 Interfețele GPS și temperatura exterioară sunt marcate `_optional`. Pe un firmware care nu le are, aplicația se instalează oricum și folosește orașul din Setări.
 
@@ -148,7 +148,7 @@ Interfețele GPS și temperatura exterioară sunt marcate `_optional`. Pe un fir
 
 ```sh
 npm i acorn                                   # doar pentru verificarea de sintaxă Node 8 din teste
-node kit/tools/test_weather.js                # Vremea: GPS, parsare, cereri (stub), texte, fonturi, simboluri, Node 8
+node kit/tools/test_weather.js                # Погода: GPS, parsare, cereri (stub), texte, fonturi, simboluri, Node 8
 node kit/tools/test_news.js                   # Știri: RSS/Atom/Google News, curățare text, redirect, gzip, stocare, Node 8
 node kit/tools/test_coding.js                 # Coding: doar 0x22, găsirea modulelor, SVK, blocuri, oprire, diferențe (mașină simulată)
 mkdir -p oap-sdk && echo 'module.exports={}' > oap-sdk/index.js && echo '{"name":"oap-sdk","version":"0.0.0"}' > oap-sdk/package.json
@@ -200,7 +200,7 @@ Proiect independent, fără legătură cu BMW. Folosire pe propriul risc.
 
 Apps for the BMW iDrive 7 head unit (MGU), installed from the [MGU Store](https://github.com/robertnisipeanu/mgu-store), each with a home-screen widget:
 
-- **Vremea** (Weather): the forecast for wherever the car is (GPS).
+- **Погода** (Weather): the forecast for wherever the car is (GPS).
 - **Știri** (News): the latest headlines from the Romanian and international press (RSS).
 - **Coding**: what software and coding every control unit of the car has, as dated backups. **Read only.**
 - **Confort** (Comfort): the front seats from the iDrive screen with large buttons: adjustment, 3 memories per seat, seat heating, and automatic heating when it is cold.
@@ -208,7 +208,7 @@ Apps for the BMW iDrive 7 head unit (MGU), installed from the [MGU Store](https:
 
 The screenshots above were taken on a PC, with demo data.
 
-### Vremea (Weather)
+### Погода (Weather)
 
 #### What it does
 
@@ -229,7 +229,7 @@ The screenshots above were taken on a PC, with demo data.
 | Setting | Values |
 |---|---|
 | Limbă / Language | Română (default), English |
-| Locație / Location | Car GPS (default) or one of 13 cities |
+| Locație / Location | Car GPS (default), one of the 9 fixed cities, or any city from the Russia list |
 | Fără GPS: oraș / No GPS: city | the city used until the first GPS fix (default Yalta) |
 | Actualizare la / Update every | 15, 30 (default) or 60 min; also at once when the car has moved more than 8 km |
 | Temă / Colour theme | M Tricolour, M Red, Ice White, Night Amber |
@@ -314,15 +314,15 @@ It does not go with Cockpit+: both use `cluster-render` and `waze-on-cluster`, i
 ### Requirements
 
 - A BMW with iDrive 7 (MGU, `ID7`) and the MGU Store installed.
-- **`mgu-uplink`** from the Store (for Vremea and Știri; Coding and Confort need no internet), with the car connected to the internet (Wi-Fi, a phone over USB, an LTE stick). The apps declare `"mguInternet": true`, so the Store gives it access through the uplink.
+- **`mgu-uplink`** from the Store (for Погода and Știri; Coding and Confort need no internet), with the car connected to the internet (Wi-Fi, a phone over USB, an LTE stick). The apps declare `"mguInternet": true`, so the Store gives it access through the uplink.
 - From the `cauliflowermossgrape/idrive7-apps` source: the renderer `idrive7-renderd` and `mgu-inputgate`. The Store installs them by itself as requirements, as long as that source is added.
 
 ### Install
 
 1. In the car: **MGU Store → Settings → Add source** and type `profrank0/idrive7-toolbox`.
 2. Pick the **main** branch (or **Tags** once the repository has `x.y.z` tags).
-3. Install the apps you want (**Vremea**, **Știri**, **Coding**); they all come from the same source. The Store builds the apps on the head unit itself (`mgu-repo.json`, `kit/tools/build.py`), with BMW's SDK taken from an app already on the car. This repository contains no BMW code.
-4. For the widget: on the iDrive home screen, add the **Vremea** or **Știri** widget from the widget list, in the large size.
+3. Install the apps you want (**Погода**, **Știri**, **Coding**); they all come from the same source. The Store builds the apps on the head unit itself (`mgu-repo.json`, `kit/tools/build.py`), with BMW's SDK taken from an app already on the car. This repository contains no BMW code.
+4. For the widget: on the iDrive home screen, add the **Погода** or **Știri** widget from the widget list, in the large size.
 
 The GPS and outside-temperature interfaces are marked `_optional`. On firmware that lacks them, the app still installs and uses the city from Settings.
 
@@ -330,7 +330,7 @@ The GPS and outside-temperature interfaces are marked `_optional`. On firmware t
 
 ```sh
 npm i acorn                                   # only for the Node 8 syntax check in the tests
-node kit/tools/test_weather.js                # Vremea: GPS, parsing, requests (stubbed), texts, fonts, symbols, Node 8
+node kit/tools/test_weather.js                # Погода: GPS, parsing, requests (stubbed), texts, fonts, symbols, Node 8
 node kit/tools/test_news.js                   # Știri: RSS/Atom/Google News, text cleaning, redirects, gzip, store, Node 8
 node kit/tools/test_coding.js                 # Coding: 0x22 only, finding units, SVK, blocks, stopping, diffs (simulated car)
 mkdir -p oap-sdk && echo 'module.exports={}' > oap-sdk/index.js && echo '{"name":"oap-sdk","version":"0.0.0"}' > oap-sdk/package.json
@@ -375,3 +375,30 @@ On a PC the apps show demo data. With `WEATHER_LIVE=1` / `NEWS_LIVE=1` they try 
 - The news belongs to the publications that published it; the app shows only what their public RSS feeds offer, with the source, and links to the original story.
 
 An independent project, not affiliated with BMW. Use at your own risk.
+
+## The Russian-cities build and the data source (apps/fa_weather)
+
+This is the Russian-cities build of the weather app: the Settings lists (location and fallback) offer
+no Romanian cities but the whole list of apps/fa_weather/cities.js — 9 federal districts, 81 regions,
+332 cities. Every one of them now has its coordinates baked in apps/fa_weather/main.js
+(matched against the Geocoding API of Open-Meteo and checked by region; Мурманск and Юрга
+came from OpenStreetMap's Nominatim because Open-Meteo's database lacks them). City choice therefore
+works with no network at all, and the geocoder is only used for place names of the GPS position.
+
+The forecast comes from Open-Meteo by default — free, no key, no sign-up; non-commercial use up to
+10,000 requests a day (https://open-meteo.com/en/pricing), the data itself under CC BY 4.0. Place
+names come from OpenStreetMap's Nominatim. Over Crimea and southern Russia Open-Meteo's best_match
+uses the DWD ICON-EU model (7 km) on the ECMWF/GFS backbone, and the hourly rain chance is computed
+from ensemble models — the bars under the hourly chart are honest probabilities.
+
+Optionally the Yandex Weather API (a paid service: a free 7-day Test tariff once, then from 54,000 RUB
+a month) and the Yandex Geocoder can be used instead — fill apps/fa_weather/keys.js:
+
+    module.exports = {
+        weather: '...',    // X-Yandex-Weather-Key
+        geocoder: '...',   // Geocoder apikey
+    };
+
+With empty keys.js, or when Yandex refuses (403, network), the app falls back to Open-Meteo and
+Nominatim automatically — same screens, a different model grid. The attribution line under the
+"Now" panel shows which source answered.
