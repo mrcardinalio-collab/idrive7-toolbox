@@ -196,6 +196,7 @@ async function requests() {
     tlsMod.request = reply(200, yaGeoAnswer);
     const pn = await W8.placeName(44.4987, 34.1663, 'ru', { key: 'g' });
     ok(pn === 'Ялта', 'placeName: Yandex Geocoder locality');
+    ok(W8.cleanPlace('город Ялта') === 'Ялта' && W8.cleanPlace('городской округ Симферополь') === 'Симферополь', 'cleanPlace: type prefixes dropped for cached names');
     ok(seen[seen.length - 1].hostname === 'geocode-maps.yandex.ru' && /apikey=g/.test(seen[seen.length - 1].path) && /kind=locality/.test(seen[seen.length - 1].path), 'Geocoder call: apikey, kind');
     const gc = await W8.geocode('Ялта', 'ru', { key: 'g' });
     ok(near(gc.lat, 44.4987) && near(gc.lon, 34.1663) && gc.name === 'Ялта', 'geocode: Yandex Geocoder');
