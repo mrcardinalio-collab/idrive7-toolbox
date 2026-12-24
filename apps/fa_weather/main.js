@@ -273,6 +273,7 @@ mgu.run({
                 if (!name) {
                     try { name = await W8.placeName(w.lat, w.lon, lang(), { key: KEYS.geocoder }); if (name) cache.addPlace(w, lang(), name); } catch (e) { log.warn('place name: ' + e.message); }
                 }
+                name = W8.cleanPlace(name) || null;   // cached names may still carry the type prefix: «город Ялта»
                 fc.where = { lat: Math.round(w.lat * 1000) / 1000, lon: Math.round(w.lon * 1000) / 1000, source: w.source, name: name || null };
                 cache.setForecast(fc);
                 st.fc = fc; st.place = name; st.forPos = fc.where; st.source = w.source;
@@ -291,7 +292,7 @@ mgu.run({
             const w = st.forPos;
             if (w.source === 'city') { const c = Object.keys(CITIES).map((k) => CITIES[k]).find((x) => W8.km({ lat: x[1], lon: x[2] }, w) < 1); st.place = c ? c[0] : st.place; redraw(); return; }
             const known = cache.place(w, lang());
-            if (known) { st.place = known; redraw(); return; }
+            if (known) { st.place = W8.cleanPlace(known) || known; redraw(); return; }
             try { const n = await W8.placeName(w.lat, w.lon, lang(), { key: KEYS.geocoder }); if (n) { cache.addPlace(w, lang(), n); st.place = n; redraw(); } } catch (e) { /* keep the old one */ }
         }
         setInterval(() => { if (due(Date.now())) update('timer'); }, 20e3);
@@ -577,15 +578,15 @@ mgu.run({
             if (st.fc) {
                 const c = st.fc.current, today = daysAhead()[0] || {};
                 const dc = (v) => (isNum(v) ? Math.round(v) + '°' : '--');
-                t.line1 = T.weather(lang(), c.weather_code);
-                t.line2 = tr('max') + ' ' + dc(today.temperature_2m_max) + ' ' + tr('min') + ' ' + dc(today.temperature_2m_min) + ', ' + (lang() === 'en' ? 'Feels' : tr('Feels short')) + ' ' + dc(c.apparent_temperature);
+                t.line1 = T.weather(lang(), c.weather_code) + ', ' + tr('max') + ' ' + dc(today.temperature_2m_max) + ' ' + tr('min') + ' ' + dc(today.temperature_2m_min);
+                t.line2 = tr('Feels like') + ' ' + dc(c.apparent_temperature);
             }
             return t;
         }
         function smallLines() {
             if (!st.fc) return { title: tr('Weather'), line1: tr('No forecast yet'), line2: tr('Waiting for internet...') };
             const c = st.fc.current, today = daysAhead()[0] || {};
-            // (the text cells show no degree sign)
+            // (the cells' own font shows the degree sign on this build)
             const dc = (v) => (isNum(v) ? Math.round(v) + '°' : '--');
             return {
                 title: dc(c.temperature_2m) + '  ' + T.weather(lang(), c.weather_code),
@@ -612,12 +613,17 @@ mgu.run({
             // the texts live in the layout's own cells, drawn by the HMI in BMW's font above the picture:
             // Title = the place, TextRecordings = the condition, TextCam = max/min/feels-like.
             // The picture keeps only the icon, the temperature and the hourly row, below the native lines.
-            icons.draw(cv, c.weather_code, c.is_day, x0 + 38, y0 + 24, 76, WIDGET_ICON);
-            const my = y0 + 86;
-            const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', x0 + 82, my, 66, WC.text, { font: 'num', literal: true });
-            cv.text('°', x0 + 84 + tw, my - 34, 26, WC.text, LB);
-            // the next hours, every third
             const hs = hoursAhead(13).filter((x, i) => i > 0 && i % 3 === 0).slice(0, 4), cw = iw / 4, by = y1 - 46;
+            // the layout follows the user's mock: a big temperature on the left, the big icon to the
+            // right of it. The overcast glyph is top-heavy (double cloud), the rainy ones grow down
+            // (drops), so the two kinds get different centres; both stay clear of the native lines
+            // above and of the divider below.
+            const kd = icons.kind(c.weather_code, c.is_day);
+            const big = kd === 'cloud';
+            icons.draw(cv, c.weather_code, c.is_day, x1 - 100, big ? by - 41 : by - 56, big ? 92 : 90, WIDGET_ICON);
+            const my = y0 + 92;
+            const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', x0 + 24, my, 88, WC.text, { font: 'num', literal: true });
+            cv.text('°', x0 + 26 + tw, my - 41, 26, WC.text, LB);
             cv.fillRect(x0, by - 8, iw, 1.5, WC.line);
             hs.forEach((hr, i) => {
                 const x = x0 + cw * i + cw / 2;
