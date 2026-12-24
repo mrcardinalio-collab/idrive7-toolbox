@@ -1,6 +1,6 @@
 {
   "id": "fa_weather",
-  "title": "Погода",
+  "title": "Погода · Яндекс",
   "description": "Погода в том месте, где находится автомобиль: сейчас, на ближайшие 24 часа и 7 дней, а также виджет на главном экране. Местоположение с помощью GPS-навигатора автомобиля (или города по вашему выбору), прогноз с Open-Meteo по восходящей линии интернет-магазина MGU. Румынский, английский или русский.",
   "version": "1.2.7",
   "vendor": "custom",
@@ -24,7 +24,7 @@
   },
   "startWidget": {
     "comment": "Home-screen widget, the layout and cells of BMW's Drive Recorder widget (as eDrive in idrive7-apps): the picture goes into BackgroundImage1; the HMI scales it to the big widget and crops it centred. safe: the share kept clear at each side ([x, y]).",
-    "name": "Vremea",
+    "name": "Погода",
     "layout": "LT_Table_OnlineApps_DriveRecorderWidget",
     "image": "BackgroundImage1",
     "scale": 2,
@@ -59,7 +59,7 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "Vremea",
+      "title": "Погода",
       "buttons": [
         [
           "BTN_REFRESH",
@@ -106,58 +106,6 @@
         [
           "gps",
           "GPS mașină / Car GPS"
-        ],
-        [
-          "bucuresti",
-          "București"
-        ],
-        [
-          "cluj",
-          "Cluj-Napoca"
-        ],
-        [
-          "iasi",
-          "Iași"
-        ],
-        [
-          "timisoara",
-          "Timișoara"
-        ],
-        [
-          "constanta",
-          "Constanța"
-        ],
-        [
-          "brasov",
-          "Brașov"
-        ],
-        [
-          "craiova",
-          "Craiova"
-        ],
-        [
-          "sibiu",
-          "Sibiu"
-        ],
-        [
-          "oradea",
-          "Oradea"
-        ],
-        [
-          "galati",
-          "Galați"
-        ],
-        [
-          "ploiesti",
-          "Ploiești"
-        ],
-        [
-          "pitesti",
-          "Pitești"
-        ],
-        [
-          "suceava",
-          "Suceava"
         ],
         [
           "yalta",
@@ -1495,58 +1443,6 @@
       "type": "choice",
       "default": "yalta",
       "options": [
-        [
-          "bucuresti",
-          "București"
-        ],
-        [
-          "cluj",
-          "Cluj-Napoca"
-        ],
-        [
-          "iasi",
-          "Iași"
-        ],
-        [
-          "timisoara",
-          "Timișoara"
-        ],
-        [
-          "constanta",
-          "Constanța"
-        ],
-        [
-          "brasov",
-          "Brașov"
-        ],
-        [
-          "craiova",
-          "Craiova"
-        ],
-        [
-          "sibiu",
-          "Sibiu"
-        ],
-        [
-          "oradea",
-          "Oradea"
-        ],
-        [
-          "galati",
-          "Galați"
-        ],
-        [
-          "ploiesti",
-          "Ploiești"
-        ],
-        [
-          "pitesti",
-          "Pitești"
-        ],
-        [
-          "suceava",
-          "Suceava"
-        ],
         [
           "yalta",
           "Ялта"
