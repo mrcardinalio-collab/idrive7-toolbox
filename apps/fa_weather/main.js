@@ -621,6 +621,16 @@ mgu.run({
          * light grey instead of the theme's dim, bold, larger, and everything a little further in from the top.
          */
         const WC = { text: '#ffffff', soft: '#e2e2e2', warn: '#ffb43c', line: withAlpha('#ffffff', 0.35) };
+        // The car's picture treatment eats thin strokes: measured on IMG_8438/IMG_8436 the 88pt digit keeps
+        // ~0.9 of the native brightness, the 16pt cell temps only ~0.5, the 26pt icons ~0.35. Fatten the
+        // small text (double draw with an offset) and enlarge the small icons to survive it.
+        function fatText(cv, str, x, y, size, c, opts) {
+            const o = Object.assign({}, opts);
+            const dx = Math.max(0.6, size * 0.045);
+            o.align = 'center';
+            cv.text(str, x - dx, y, size, c, o);
+            cv.text(str, x + dx, y, size, c, o);
+        }
         const WIDGET_ICON = {};                          // no lift: the car mask dims by only ~7%, extra whiteness read as «дымка»
         function drawWidget(cv, w, h, safe) {
             cv.clear([0, 0, 0, 0]);
@@ -645,13 +655,13 @@ mgu.run({
             icons.draw(cv, c.weather_code, c.is_day, x1 - 100, big ? by - 41 : by - 56, big ? 92 : 90, WIDGET_ICON);
             const my = y0 + 92;
             const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', x0 + 24, my, 88, WC.text, { font: 'num', literal: true });
-            cv.text('°', x0 + 26 + tw, my - 41, 26, WC.text, LB);
+            cv.text('°', x0 + 26 + tw, my - 44, 32, WC.text, LB);
             cv.fillRect(x0, by - 8, iw, 1.5, WC.line);
             hs.forEach((hr, i) => {
                 const x = x0 + cw * i + cw / 2;
-                cv.text(hhmm(local(hr.t, st.fc.offset)), x, by + 10, 13, WC.soft, Object.assign({ align: 'center' }, LB));
-                icons.draw(cv, hr.weather_code, hr.is_day, x - 15, by + 28, 26, WIDGET_ICON);
-                cv.text(deg(hr.temperature_2m), x + 15, by + 34, 16, WC.text, Object.assign({ align: 'center' }, LB));
+                fatText(cv, hhmm(local(hr.t, st.fc.offset)), x, by + 9, 15, WC.text, LB);
+                icons.draw(cv, hr.weather_code, hr.is_day, x - 19, by + 26, 30, WIDGET_ICON);
+                fatText(cv, deg(hr.temperature_2m), x + 16, by + 35, 18, WC.text, LB);
             });
             return cv;
         }
