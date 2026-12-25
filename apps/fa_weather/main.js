@@ -574,30 +574,34 @@ mgu.run({
             // the text goes into the layout's own cells as well: the HMI draws them with BMW's font,
             // sharp like the home tiles. If the car shows them over the picture, the picture can keep
             // only the icon and the texts move here for good.
-            // the city and the condition share the big title row while they fit (the big row fits ~20 glyphs,
-            // measured on the car). For a long city the text moves down: the full condition returns to the small
-            // rows and the spare TimeElapsed cell carries the fourth line (its place on the car is untested yet).
+            // two rows when the city and the short condition fit the big row together (~20 glyphs, measured
+            // on the car), three rows otherwise: the long city moves the full condition down. The data line
+            // «макс … мин …, Ощущ. как …» is exactly the measured 31-glyph capacity of a small cell; on frost
+            // every minus costs a glyph, so the word shortens to «Ощ.» to keep the line intact. Connection
+            // problems go to the bottom row — the big row is too short for them (mock 25.12).
             const place = st.place || sourceText();
-            const err = st.error ? '  ·  ' + tr('no internet') : '';
             const t = {};
             if (st.fc) {
                 const c = st.fc.current, today = daysAhead()[0] || {};
                 const dc = (v) => (isNum(v) ? Math.round(v) + '°' : '--');
                 const maxmin = tr('max') + ' ' + dc(today.temperature_2m_max) + ' ' + tr('min') + ' ' + dc(today.temperature_2m_min);
-                const feels = tr('Feels like') + ' ' + dc(c.apparent_temperature);
-                const short = T.weatherShort(lang(), c.weather_code);
-                if (place.length + short.length + 2 <= 20) {
-                    t.title = place + '  ' + short + err;
-                    t.line1 = maxmin;
-                    t.line2 = feels;
+                const frost = [c.apparent_temperature, today.temperature_2m_max, today.temperature_2m_min].some((v) => isNum(v) && v < 0);
+                const data = maxmin + ', ' + tr(frost ? 'Feel' : 'Feels') + ' ' + dc(c.apparent_temperature);
+                // IMG_8438 measured: the big row fits ~30 glyphs (25.6 px/glyph, ~765 px free), so the full
+                // wording rides the big row with a short city; longer ones move it to a small row below
+                const cond = T.weather(lang(), c.weather_code);
+                if (place.length + cond.length + 2 <= 28) {
+                    t.title = place + '  ' + cond;
+                    t.line1 = data;
+                    t.line2 = st.error ? tr('no internet') : '';
                 } else {
-                    t.title = place + err;
-                    t.line1 = T.weather(lang(), c.weather_code);
-                    t.line2 = maxmin;
-                    t.left = feels;
+                    t.title = place;
+                    t.line1 = cond;
+                    t.line2 = st.error ? tr('no internet') : data;
                 }
             } else {
-                t.title = place + err;
+                t.title = place;
+                t.line1 = st.error ? tr('no internet') : tr('No forecast yet');
             }
             return t;
         }
@@ -617,7 +621,7 @@ mgu.run({
          * light grey instead of the theme's dim, bold, larger, and everything a little further in from the top.
          */
         const WC = { text: '#ffffff', soft: '#e2e2e2', warn: '#ffb43c', line: withAlpha('#ffffff', 0.35) };
-        const WIDGET_ICON = { lift: 0.15 };              // measured on the car: the HMI mask dims the bitmap by ~7%, a big lift only washes the colours
+        const WIDGET_ICON = {};                          // no lift: the car mask dims by only ~7%, extra whiteness read as «дымка»
         function drawWidget(cv, w, h, safe) {
             cv.clear([0, 0, 0, 0]);
             const x0 = Math.round(w * (safe[0] + 0.05)), x1 = w - x0, y0 = Math.round(h * (safe[1] + 0.08)), y1 = h - Math.round(h * safe[1] * 0.7);
