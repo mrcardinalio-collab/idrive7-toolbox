@@ -16,6 +16,8 @@ const RO = {
     'Hourly': 'Pe ore',
     '7 days': '7 zile',
     'Feels like': 'Se simte ca',
+    'Feels': 'Se simte',   // short, for the widget's merged cell row
+    'Feel': 'Se simte',
     'Humidity': 'Umiditate',
     'Wind': 'Vânt',
     'Gusts': 'Rafale',
@@ -64,6 +66,8 @@ const RU = {
         "Hourly": "По часам",
         "7 days": "7 дней",
         "Feels like": "Ощущается как",
+        "Feels": "Ощущ. как",   // short, for the widget's merged cell row; «Ощ.» on frost (see main.js)
+        "Feel": "Ощ. как",
         "Humidity": "Влажность",
         "Wind": "Ветер",
         "Gusts": "Порывы",
