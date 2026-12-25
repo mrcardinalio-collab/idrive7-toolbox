@@ -308,7 +308,7 @@ class Cache {
     }
     setForecast(fc) { this.forecast = fc; this._write('forecast.json', fc); }
     /** A name already looked up within 2 km of here, in this language. */
-    place(pos, lang) { const p = this.places.find((x) => x.lang === lang && km(x, pos) < 2); return p ? p.name : null; }
+    place(pos, lang) { const p = this.places.find((x) => x.lang === lang && km(x, pos) < 2); return p ? cleanPlace(p.name) : null; }
     addPlace(pos, lang, name) {
         this.places = [{ lat: Math.round(pos.lat * 1000) / 1000, lon: Math.round(pos.lon * 1000) / 1000, lang, name }]
             .concat(this.places.filter((x) => !(x.lang === lang && km(x, pos) < 2))).slice(0, 40);
