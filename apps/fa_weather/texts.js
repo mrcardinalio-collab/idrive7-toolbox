@@ -153,6 +153,40 @@ const MONTHS_SHORT = {
     ro: ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'],
     ru: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
 }
+// WMO codes, SHORT forms for the widget's native cells: the cell clips a long line
+// (measured on the car: ~31 glyphs fit), so condition words are kept to ~10 glyphs
+// and the «макс … мин …» tail always fits.
+const WMO_SHORT = {
+    0: ['Clear', 'Senin', 'Ясно'],
+    1: ['Mostly clear', 'Pred. senin', 'Малооблачно'],
+    2: ['Partly sunny', 'Nori răzleți', 'Облачно'],
+    3: ['Overcast', 'Înnorat', 'Пасмурно'],
+    45: ['Fog', 'Ceață', 'Туман'],
+    48: ['Freezing fog', 'Chiciură', 'Туман'],
+    51: ['Drizzle', 'Burniță', 'Морось'],
+    53: ['Drizzle', 'Burniță', 'Морось'],
+    55: ['Drizzle', 'Burniță', 'Морось'],
+    56: ['Ice drizzle', 'Lapoviță', 'Гололёд'],
+    57: ['Ice drizzle', 'Lapoviță', 'Гололёд'],
+    61: ['Light rain', 'Ploaie', 'Дождь'],
+    63: ['Rain', 'Ploaie', 'Дождь'],
+    65: ['Heavy rain', 'Torenți', 'Ливень'],
+    66: ['Ice rain', 'Gheață', 'Гололёд'],
+    67: ['Ice rain', 'Gheață', 'Гололёд'],
+    71: ['Light snow', 'Ninsoare', 'Снег'],
+    73: ['Snow', 'Ninsoare', 'Снег'],
+    75: ['Heavy snow', 'Ninsoare', 'Снегопад'],
+    77: ['Snow grains', 'Zăpadă', 'Снег'],
+    80: ['Light showers', 'Averse', 'Ливни'],
+    81: ['Showers', 'Averse', 'Ливни'],
+    82: ['Showers', 'Averse', 'Ливень'],
+    85: ['Snow showers', 'Ninsoare', 'Снегопад'],
+    86: ['Snow showers', 'Ninsoare', 'Снегопад'],
+    95: ['Thunderstorm', 'Furtună', 'Гроза'],
+    96: ['Thunderstorm', 'Furtună', 'Гроза'],
+    99: ['Thunderstorm', 'Furtună', 'Гроза'],
+};
+
 // compass points, from north clockwise
 const COMPASS = {
     en: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
@@ -169,6 +203,11 @@ function weather(l, code) {
     if (!w) return code == null ? '--' : (lang(l) === 'ru' ? 'Код ' : lang(l) === 'ro' ? 'Cod ' : 'Code ') + code;
     return w[lang(l) === 'en' ? 0 : lang(l) === 'ru' ? 2 : 1];
 }
+function weatherShort(l, code) {
+    const w = WMO_SHORT[code] || WMO[code];
+    if (!w) return code == null ? '--' : (lang(l) === 'ru' ? 'Код ' : lang(l) === 'ro' ? 'Cod ' : 'Code ') + code;
+    return w[lang(l) === 'en' ? 0 : lang(l) === 'ru' ? 2 : 1];
+}
 function day(l, i) { return DAYS[lang(l)][i]; }
 function dayShort(l, i) { return DAYS_SHORT[lang(l)][i]; }
 function monthShort(l, i) { return MONTHS_SHORT[lang(l)][i]; }
@@ -177,4 +216,4 @@ function compass(l, deg) {
     return COMPASS[lang(l)][Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 }
 
-module.exports = { tr, weather, day, dayShort, monthShort, compass, RO, WMO };
+module.exports = { tr, weather, weatherShort, day, dayShort, monthShort, compass, RO, WMO, WMO_SHORT };
