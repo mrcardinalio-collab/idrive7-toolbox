@@ -12,7 +12,7 @@
 const { withAlpha, mix } = require('./kit/canvas');
 
 const C = {
-    sun: '#ffc53d', sunRay: '#ffb000', moon: '#e9e4c8',
+    sun: '#ffae1a', sunRay: '#ffa000', moon: '#e9e4c8',
     cloud: '#f2f6fa', cloudDark: '#b8c3ce', cloudStorm: '#98a4b2',
     rain: '#5fb2ff', snow: '#ffffff', bolt: '#ffd84a', fog: '#d9e1e9', ice: '#9fe3ff',
 };
@@ -44,7 +44,7 @@ function a(c, o) {
 function sun(cv, x, y, r, o) {
     for (let i = 0; i < 8; i++) {
         const ang = i * Math.PI / 4, c = Math.cos(ang), s = Math.sin(ang);
-        cv.line(x + c * r * 1.35, y + s * r * 1.35, x + c * r * 1.75, y + s * r * 1.75, Math.max(1.5, r * 0.16), a(C.sunRay, o));
+        cv.line(x + c * r * 1.3, y + s * r * 1.3, x + c * r * 1.72, y + s * r * 1.72, Math.max(2, r * 0.24), a(C.sunRay, o));
     }
     cv.circle(x, y, r, a(C.sun, o));
 }
