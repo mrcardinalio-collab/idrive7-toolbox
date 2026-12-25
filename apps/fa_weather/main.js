@@ -506,9 +506,125 @@ mgu.run({
         function labels() {
             ui.text('BTN_REFRESH', tr('Refresh'));
             ui.text('BTN_PAGE', tr('Next page'));
+            ui.text('BTN_REPORT', tr('Report'));
         }
         ui.onClick('BTN_PAGE', () => { page = (page + 1) % PAGES.length; return render(); });
         ui.onClick('BTN_REFRESH', () => { st.nextTry = 0; return update('button'); });
+        ui.onClick('BTN_REPORT', () => { ui.text('BTN_REPORT', tr('Report') + '...'); return report('button'); });
+
+        /*
+         * report() - the report dispatcher («Report» in the app's bar): what the app can reach,
+         * whether a USB stick is mounted and writable, which collector artifacts already sit in the
+         * data dir - then export: to the stick, or POSTed to keys.report.url (the user's own endpoint;
+         * nothing leaves the car while it is empty). Details: data/report.json and the log.
+         * The collector itself is kit/tools/hmi-collect.sh: run as root over SSH, it runs the layout
+         * scanner (or packs its input files) straight into the app's data dir, so the report can
+         * forward it - the app cannot read the HMI folders itself (EACCES, measured).
+         */
+        function report(src) {
+            const R = { src: src || 'auto', at: new Date().toISOString(), version: ctx.spec.version };
+            const fs2 = require('fs'), path2 = require('path');
+            const reach = {};
+            const probe = (name, p) => {
+                const info = { path: p };
+                try {
+                    const st = fs2.statSync(p);
+                    info.dir = st.isDirectory();
+                    if (info.dir) {
+                        try { info.entries = fs2.readdirSync(p).slice(0, 12); } catch (e) { info.err = String(e.code || e); }
+                    } else {
+                        info.bytes = st.size;
+                        try { fs2.closeSync(fs2.openSync(p, 'r')); info.read = true; } catch (e) { info.read = false; info.err = String(e.code || e); }
+                    }
+                } catch (e) { info.err = String(e.code || e); }
+                reach[name] = info;
+            };
+            probe('cwd', process.cwd());
+            probe('HmiMain3D', '/usr/bin/HmiMain3D');
+            probe('hmi1', '/mnt/dataro/dataro1/hmi');
+            probe('hmi2', '/mnt/dataro/data/hmi');
+            R.reach = reach;
+            R.usb = [];
+            try {
+                const lines = fs2.readFileSync('/proc/mounts', 'utf8').split('\n');
+                for (const line of lines) {
+                    const p = line.split(' ');
+                    if (p.length < 4 || p[0].charAt(0) !== '/') continue;
+                    const mp = p[1], type = p[2];
+                    if (!/vfat|exfat|ntfs|udf|fuseblk|sdcardfs/.test(type)) continue;
+                    if (!/^\/(media|run\/media|mnt|var\/media)/.test(mp)) continue;
+                    const u = { mount: mp, type: type, ok: false };
+                    try { fs2.writeFileSync(mp + '/.fa_wx_probe', 'probe'); fs2.unlinkSync(mp + '/.fa_wx_probe'); u.ok = true; } catch (e) { u.err = String(e.code || e); }
+                    R.usb.push(u);
+                }
+            } catch (e) { R.usb.push({ err: String(e) }); }
+            R.artifacts = {};
+            ['widget-layouts.txt', 'widget-drive-recorder.txt', 'hmi-report.txt', 'hmi-dump.tgz'].forEach((f) => {
+                try { R.artifacts[f] = fs2.statSync(path2.join(ctx.dataDir, f)).size; } catch (e) {}
+            });
+            try { R.logTail = fs2.readFileSync(path2.join(ctx.dataDir, ctx.spec.id + '.log'), 'utf8').slice(-4000); } catch (e) { R.logTail = ''; }
+            try { fs2.writeFileSync(path2.join(ctx.dataDir, 'report.json'), JSON.stringify(R, null, 1)); } catch (e) {}
+            return exportReport(R);
+        }
+
+        function exportReport(R) {
+            const fs2 = require('fs'), path2 = require('path'), https2 = require('https');
+            let tls2 = null;
+            try { tls2 = require('./kit/tls_dates'); } catch (e) {}
+            const status = [];
+            const SMALL = 8 * 1024 * 1024, BIG = 150 * 1024 * 1024;
+            const files = ['report.json', 'widget-layouts.txt', 'widget-drive-recorder.txt', 'hmi-report.txt'];
+            const done = (mark) => {
+                const label = (tr('Report') + ' ' + mark).trim();
+                ui.text('BTN_REPORT', label.length > 24 ? label.slice(0, 24) : label);
+                log.info('report: ' + (status.join('; ') || 'nothing to export'));
+            };
+            let jobs = [];
+            const usb = R.usb.filter((u) => u.ok)[0];
+            if (usb) {
+                let n = 0;
+                files.forEach((f) => {
+                    const p = path2.join(ctx.dataDir, f);
+                    try { if (fs2.statSync(p).size <= SMALL) { fs2.copyFileSync(p, usb.mount + '/' + f); n++; } } catch (e) {}
+                });
+                const dump = path2.join(ctx.dataDir, 'hmi-dump.tgz');
+                try { if (fs2.statSync(dump).size <= BIG) { fs2.copyFileSync(dump, usb.mount + '/hmi-dump.tgz'); status.push('usb:dump'); n++; } } catch (e) {}
+                if (n) status.push('usb:' + usb.mount);
+            }
+            const kp = (KEYS && KEYS.report) || {};
+            if (kp.url) {
+                files.push('hmi-dump.tgz');
+                files.forEach((f) => {
+                    let buf = null;
+                    try { buf = fs2.readFileSync(path2.join(ctx.dataDir, f)); } catch (e) { return; }
+                    const cap = (f === 'hmi-dump.tgz' && kp.postBig) ? BIG : SMALL;
+                    if (buf.length > cap) { status.push(f + ':skip'); return; }
+                    jobs.push(post(kp, f, buf, https2, tls2).then(
+                        (code) => { status.push(f + ':HTTP ' + code); },
+                        (e) => { status.push(f + ':FAIL'); log.warn('report post ' + f + ': ' + e); }));
+                });
+            }
+            if (jobs.length) {
+                return Promise.all(jobs).then(() => {
+                    const ok = status.every((x) => x.indexOf('FAIL') < 0);
+                    done(ok ? 'ok' : 'err');
+                });
+            }
+            return Promise.resolve().then(() => done(usb ? 'ok' : R.artifacts['hmi-dump.tgz'] ? 'saved' : 'none'));
+        }
+
+        function post(kp, name, buf, https2, tls2) {
+            return new Promise((res, rej) => {
+                const u = new (require('url').URL)(kp.url);
+                const headers = { 'content-type': 'application/octet-stream', 'x-file-name': name, 'content-length': buf.length };
+                if (kp.token) headers.authorization = 'Bearer ' + kp.token;
+                const opts = { hostname: u.hostname, port: u.port || 443, path: u.pathname + (u.search || ''), method: 'POST', headers: headers, timeout: 60000 };
+                const req = (tls2 ? tls2.request : https2.request)(opts, (r) => { r.resume(); r.on('end', () => res(r.statusCode)); r.on('error', rej); });
+                req.on('error', rej);
+                req.on('timeout', () => { req.abort(); rej(new Error('timed out')); });
+                req.end(buf);
+            });
+        }
         ctx.onTab((i) => { page = i; return render(); });
         if (ctx.onLayout) ctx.onLayout(redraw);
         settings.onChange((key) => {
@@ -628,7 +744,8 @@ mgu.run({
             // the real 800-weight glyphs ('black' atlas) instead of two overlapping copies:
             // at +-0.8 the copies read as a doubled image on the panel (the degree ring especially)
             const dx = Math.max(0.35, size * 0.02);   // tiny overlap (0.7 logical) so the copies merge invisibly
-            const o = Object.assign({}, opts, { align: 'center', font: 'black' });
+            const o = Object.assign({}, opts, { font: 'black' });
+            if (!o.align) o.align = 'center';   // callers that pin alignment opt out
             cv.text(str, x - dx, y, size, c, o);
             cv.text(str, x + dx, y, size, c, o);
         }
@@ -646,7 +763,7 @@ mgu.run({
             // the texts live in the layout's own cells, drawn by the HMI in BMW's font above the picture:
             // Title = the place, TextRecordings = the condition, TextCam = max/min/feels-like.
             // The picture keeps only the icon, the temperature and the hourly row, below the native lines.
-            const hs = hoursAhead(13).filter((x, i) => i > 0 && i % 3 === 0).slice(0, 4), cw = iw / 4, by = y1 - 46;
+            const hs = hoursAhead(13).filter((x, i) => i > 0 && i % 3 === 0).slice(0, 4), cw = iw / 4, by = y1 - 52;   // row lifted: IMG_8445 showed the temps at by+35 in the strongest fade band (p99 ~0.6 of native)
             // the layout follows the user's mock: a big temperature on the left, the big icon to the
             // right of it. The overcast glyph is top-heavy (double cloud), the rainy ones grow down
             // (drops), so the two kinds get different centres; both stay clear of the native lines
@@ -656,13 +773,13 @@ mgu.run({
             icons.draw(cv, c.weather_code, c.is_day, x1 - 100, big ? by - 41 : by - 56, big ? 92 : 90, WIDGET_ICON);
             const my = y0 + 92;
             const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', x0 + 24, my, 88, WC.text, { font: 'num', literal: true });
-            cv.text('°', x0 + 26 + tw, my - 44, 32, WC.text, LB);
+            fatText(cv, '°', x0 + 26 + tw, my - 44, 32, WC.text, { literal: true, align: 'left' });
             cv.fillRect(x0, by - 8, iw, 1.5, WC.line);
             hs.forEach((hr, i) => {
                 const x = x0 + cw * i + cw / 2;
-                fatText(cv, hhmm(local(hr.t, st.fc.offset)), x, by + 9, 15, WC.text, LB);
-                icons.draw(cv, hr.weather_code, hr.is_day, x - 19, by + 26, 30, WIDGET_ICON);
-                fatText(cv, deg(hr.temperature_2m), x + 16, by + 35, 18, WC.text, LB);
+                fatText(cv, hhmm(local(hr.t, st.fc.offset)), x, by + 8, 15, WC.text, LB);
+                icons.draw(cv, hr.weather_code, hr.is_day, x - 19, by + 25, 30, WIDGET_ICON);
+                fatText(cv, deg(hr.temperature_2m), x + 16, by + 34, 18, WC.text, LB);
             });
             return cv;
         }
