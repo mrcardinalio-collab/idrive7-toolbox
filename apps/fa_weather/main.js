@@ -193,7 +193,7 @@ mgu.run({
             fc: cache.forecast, place: null, busy: false, error: null, failures: 0, nextTry: 0,
             outside: null, outsideAt: 0, forPos: null, source: null,
         };
-        if (st.fc && st.fc.where) { st.place = st.fc.where.name; st.forPos = st.fc.where; st.source = st.fc.where.source; }
+        if (st.fc && st.fc.where) { st.place = W8.cleanPlace(st.fc.where.name) || st.fc.where.name; st.forPos = st.fc.where; st.source = st.fc.where.source; }   // the cached forecast may carry the old «город …» prefix
         if (demo) { st.fc = sample.forecast(); st.place = 'Ялта'; st.source = 'city'; }
 
         /* ---------- where ---------- */
@@ -574,12 +574,30 @@ mgu.run({
             // the text goes into the layout's own cells as well: the HMI draws them with BMW's font,
             // sharp like the home tiles. If the car shows them over the picture, the picture can keep
             // only the icon and the texts move here for good.
-            const t = { title: (st.place || sourceText()) + (st.error ? '  ·  ' + tr('no internet') : '') };
+            // the city and the condition share the big title row while they fit (the big row fits ~20 glyphs,
+            // measured on the car). For a long city the text moves down: the full condition returns to the small
+            // rows and the spare TimeElapsed cell carries the fourth line (its place on the car is untested yet).
+            const place = st.place || sourceText();
+            const err = st.error ? '  ·  ' + tr('no internet') : '';
+            const t = {};
             if (st.fc) {
                 const c = st.fc.current, today = daysAhead()[0] || {};
                 const dc = (v) => (isNum(v) ? Math.round(v) + '°' : '--');
-                t.line1 = T.weather(lang(), c.weather_code) + ', ' + tr('max') + ' ' + dc(today.temperature_2m_max) + ' ' + tr('min') + ' ' + dc(today.temperature_2m_min);
-                t.line2 = tr('Feels like') + ' ' + dc(c.apparent_temperature);
+                const maxmin = tr('max') + ' ' + dc(today.temperature_2m_max) + ' ' + tr('min') + ' ' + dc(today.temperature_2m_min);
+                const feels = tr('Feels like') + ' ' + dc(c.apparent_temperature);
+                const short = T.weatherShort(lang(), c.weather_code);
+                if (place.length + short.length + 2 <= 20) {
+                    t.title = place + '  ' + short + err;
+                    t.line1 = maxmin;
+                    t.line2 = feels;
+                } else {
+                    t.title = place + err;
+                    t.line1 = T.weather(lang(), c.weather_code);
+                    t.line2 = maxmin;
+                    t.left = feels;
+                }
+            } else {
+                t.title = place + err;
             }
             return t;
         }
@@ -589,7 +607,7 @@ mgu.run({
             // (the cells' own font shows the degree sign on this build)
             const dc = (v) => (isNum(v) ? Math.round(v) + '°' : '--');
             return {
-                title: dc(c.temperature_2m) + '  ' + T.weather(lang(), c.weather_code),
+                title: dc(c.temperature_2m) + '  ' + T.weatherShort(lang(), c.weather_code),
                 line1: tr('max') + ' ' + dc(today.temperature_2m_max) + '  ' + tr('min') + ' ' + dc(today.temperature_2m_min) + '  ·  ' + tr('Feels like') + ' ' + dc(c.apparent_temperature),
                 line2: (st.place || sourceText()) + '  ·  ' + (st.error ? tr('no internet') : ageText()),
             };
@@ -599,7 +617,7 @@ mgu.run({
          * light grey instead of the theme's dim, bold, larger, and everything a little further in from the top.
          */
         const WC = { text: '#ffffff', soft: '#e2e2e2', warn: '#ffb43c', line: withAlpha('#ffffff', 0.35) };
-        const WIDGET_ICON = { lift: 0.35 };              // brighter icons so the HMI's faded tile does not wash them out
+        const WIDGET_ICON = { lift: 0.15 };              // measured on the car: the HMI mask dims the bitmap by ~7%, a big lift only washes the colours
         function drawWidget(cv, w, h, safe) {
             cv.clear([0, 0, 0, 0]);
             const x0 = Math.round(w * (safe[0] + 0.05)), x1 = w - x0, y0 = Math.round(h * (safe[1] + 0.08)), y1 = h - Math.round(h * safe[1] * 0.7);
