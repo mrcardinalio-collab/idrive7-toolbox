@@ -625,9 +625,10 @@ mgu.run({
         // ~0.9 of the native brightness, the 16pt cell temps only ~0.5, the 26pt icons ~0.35. Fatten the
         // small text (double draw with an offset) and enlarge the small icons to survive it.
         function fatText(cv, str, x, y, size, c, opts) {
-            const o = Object.assign({}, opts);
-            const dx = Math.max(0.6, size * 0.045);
-            o.align = 'center';
+            // the real 800-weight glyphs ('black' atlas) instead of two overlapping copies:
+            // at +-0.8 the copies read as a doubled image on the panel (the degree ring especially)
+            const dx = Math.max(0.35, size * 0.02);   // tiny overlap (0.7 logical) so the copies merge invisibly
+            const o = Object.assign({}, opts, { align: 'center', font: 'black' });
             cv.text(str, x - dx, y, size, c, o);
             cv.text(str, x + dx, y, size, c, o);
         }
