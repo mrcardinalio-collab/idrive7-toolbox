@@ -111,7 +111,8 @@ function draw(cv, code, isDay, cx, cy, size, opts) {
         case 'partly-day': sun(cv, cx - s * 0.14, cy - s * 0.14, s * 0.2, o); cloud(cv, cx + s * 0.06, cy + s * 0.08, cw * 0.85, C.cloud, o); break;
         case 'partly-night': moon(cv, cx - s * 0.12, cy - s * 0.14, s * 0.24, o); cloud(cv, cx + s * 0.06, cy + s * 0.08, cw * 0.85, C.cloud, o); break;
         case 'cloud':
-            cloud(cv, cx + s * 0.12, cy - s * 0.1, cw * 0.7, C.cloudDark, o);
+            // the shaded second lobe reads as a second cloud at widget sizes; keep it only for the big symbols
+            if (s >= 50) cloud(cv, cx + s * 0.12, cy - s * 0.1, cw * 0.7, C.cloudDark, o);
             cloud(cv, cx - s * 0.04, cy + s * 0.04, cw, C.cloud, o);
             break;
         case 'fog':
