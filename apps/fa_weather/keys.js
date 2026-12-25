@@ -14,4 +14,14 @@
 module.exports = {
     weather: '',     // X-Yandex-Weather-Key (optional)
     geocoder: '',    // Geocoder apikey (optional)
+    // report: where the «Report» button sends the collected files (optional). Nothing leaves
+    // the car while url is empty. Each file is POSTed raw (application/octet-stream, header
+    // x-file-name) with Authorization: Bearer <token> when token is set. Point it at your own
+    // endpoint (a webhook, a tiny upload service, a mail-API bridge); the big hmi-dump.tgz rides
+    // along only with postBig: true. The collected copy always stays in the app's data dir.
+    report: {
+        url: '',      // e.g. https://your-server/upload
+        token: '',    // optional bearer token
+        postBig: false,
+    },
 };
